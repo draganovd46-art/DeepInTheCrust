@@ -1,0 +1,3585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>DEEP IN THE CRUST // 1000m Descent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0c0a14;
+    --panel-dark: #141122;
+    --panel-mid: #1d1830;
+    --panel-light: #2b2444;
+    --border-gold: #ffaa2b;
+    --border-shadow: #07050c;
+    --text-main: #f4eedc;
+    --text-dim: #9c8fb8;
+    --accent-amber: #ffaa2b;
+    --accent-ruby: #ff4766;
+    --accent-emerald: #38d973;
+    --accent-mythril: #4dc9ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0;
+    padding: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .pixel-font {
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  /* Retro Pixel Beveled Frame */
+  .pixel-box {
+    background: var(--panel-dark);
+    border: 3px solid var(--panel-light);
+    box-shadow:
+      inset 2px 2px 0px rgba(255, 255, 255, 0.06),
+      inset -2px -2px 0px rgba(0, 0, 0, 0.6),
+      0 4px 0 var(--border-shadow);
+  }
+
+  .pixel-box-gold {
+    background: var(--panel-dark);
+    border: 3px solid var(--border-gold);
+    box-shadow:
+      inset 2px 2px 0px rgba(255, 220, 130, 0.25),
+      inset -2px -2px 0px rgba(90, 50, 10, 0.7),
+      0 4px 0 var(--border-shadow);
+  }
+
+  .pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1.45;
+    padding: 8px 10px;
+    background: var(--panel-mid);
+    color: var(--text-main);
+    border: 2px solid var(--panel-light);
+    box-shadow:
+      inset 2px 2px 0 rgba(255,255,255,0.1),
+      inset -2px -2px 0 rgba(0,0,0,0.6),
+      0 3px 0 #07050b;
+    cursor: pointer;
+    transition: transform 0.04s steps(1);
+    text-align: center;
+  }
+
+  .pixel-btn:hover:not(:disabled) {
+    background: #282142;
+    border-color: #544682;
+  }
+
+  .pixel-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+      inset 2px 2px 0 rgba(0,0,0,0.4),
+      0 1px 0 #07050b;
+  }
+
+  .pixel-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .pixel-btn-gold {
+    background: #593811;
+    border-color: #ffaa2b;
+    color: #ffe89e;
+  }
+  .pixel-btn-gold:hover:not(:disabled) {
+    background: #734916;
+    border-color: #ffd066;
+  }
+
+  .pixel-btn-emerald {
+    background: #144729;
+    border-color: #38d973;
+    color: #c2ffd6;
+  }
+  .pixel-btn-emerald:hover:not(:disabled) {
+    background: #1b5e37;
+  }
+
+  /* Layout Shell */
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  /* Top Objective & Telemetry Bar */
+  #topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    flex-shrink: 0;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    color: var(--accent-amber);
+    text-shadow: 2px 2px 0 #000;
+    letter-spacing: 1px;
+  }
+
+  .goal-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0e0b1a;
+    border: 2px solid #2b2444;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .goal-progress-wrap {
+    width: 110px;
+    height: 10px;
+    background: #07050c;
+    border: 2px solid #3f3563;
+    position: relative;
+  }
+
+  .goal-progress-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      #ffaa2b 0px,
+      #ffaa2b 4px,
+      #d97b16 4px,
+      #d97b16 8px
+    );
+    width: 1%;
+    transition: width 0.2s steps(4);
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .timer-box {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: #9de8ff;
+    background: #0b0914;
+    border: 2px solid #2e4561;
+    padding: 6px 8px;
+  }
+
+  /* Main Workspace */
+  #workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  /* Left: Mine Canvas Container */
+  #mine-pane {
+    flex: 1.15;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  #mine-hud-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: #100d1c;
+    border-bottom: 3px solid var(--panel-light);
+    font-size: 12px;
+    z-index: 2;
+  }
+
+  .biome-badge {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 4px 7px;
+    background: #201a36;
+    border: 2px solid #4d3f7a;
+    color: #ffd37a;
+  }
+
+  #canvas-holder {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #09070f;
+    cursor: crosshair;
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #btn-snap-miner {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    z-index: 5;
+    display: none;
+    box-shadow: 0 4px 0 #07050b;
+  }
+
+  #hint-toast {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(12, 10, 20, 0.9);
+    border: 2px solid #3c325e;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #d4c8ed;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Right: Forge & Upgrade Panel */
+  #forge-pane {
+    flex: 1;
+    max-width: 470px;
+    min-width: 320px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Resource Counters Grid */
+  #resource-header {
+    padding: 8px 10px;
+    background: #110e1d;
+    border-bottom: 3px solid var(--panel-light);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .res-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .coin-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: #ffd447;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .dps-display {
+    font-size: 12px;
+    color: #a99bc9;
+  }
+
+  .ore-bag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #0b0814;
+    border: 2px solid #2b2444;
+    padding: 5px 8px;
+  }
+
+  .ore-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    max-height: 54px;
+    overflow-y: auto;
+  }
+
+  .ore-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ore-dot {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border: 1px solid #000;
+  }
+
+  /* Tabs */
+  #tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #0f0b1a;
+    border-bottom: 3px solid var(--panel-light);
+  }
+
+  .tab-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 10px 4px;
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-right: 2px solid #2b2444;
+    cursor: pointer;
+    position: relative;
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active {
+    background: var(--panel-mid);
+    color: var(--accent-amber);
+    box-shadow: inset 0 -3px 0 var(--accent-amber);
+  }
+  .tab-badge {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #38d973;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* Scrollable Upgrade Cards Area */
+  #tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #tab-content::-webkit-scrollbar,
+  .collection-list::-webkit-scrollbar,
+  .ore-chips::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  #tab-content::-webkit-scrollbar-track,
+  .collection-list::-webkit-scrollbar-track,
+  .ore-chips::-webkit-scrollbar-track {
+    background: #0c0a14;
+  }
+  #tab-content::-webkit-scrollbar-thumb,
+  .collection-list::-webkit-scrollbar-thumb,
+  .ore-chips::-webkit-scrollbar-thumb {
+    background: #3b2f61;
+    border: 1px solid #000;
+  }
+
+  .upgrade-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    background: #1a152b;
+    border: 2px solid #2b2444;
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.04);
+  }
+
+  .upgrade-card.highlight-card {
+    border-color: #ffaa2b;
+    background: #231b36;
+  }
+
+  .sprite-slot {
+    width: 44px;
+    height: 44px;
+    background: #0e0a1a;
+    border: 2px solid #3f3563;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sprite-slot canvas {
+    width: 36px;
+    height: 36px;
+  }
+
+  .card-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #fff3d1;
+    margin-bottom: 5px;
+    line-height: 1.35;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: #b8abd4;
+    line-height: 1.25;
+  }
+
+  .card-stat {
+    font-size: 11px;
+    color: #5ee694;
+    margin-top: 3px;
+    font-weight: 700;
+  }
+
+  .card-action {
+    flex-shrink: 0;
+  }
+
+  /* Boss / Heart of Mountain Banner inside Forge */
+  .boss-alert-card {
+    background: linear-gradient(180deg, #331122 0%, #1c0b16 100%);
+    border: 2px solid #ff4766;
+    padding: 10px;
+    text-align: center;
+  }
+
+  /* Fullscreen Pixel-Art Main Menu */
+  #main-menu-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+    background: #19375c;
+  }
+
+  #main-menu-overlay.open {
+    display: flex;
+  }
+
+  #menuBgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .main-menu-card {
+    position: relative;
+    z-index: 1;
+    max-width: 450px;
+    width: 100%;
+    padding: 20px 18px;
+    text-align: center;
+    background: rgba(20, 17, 34, 0.94);
+  }
+
+  .beta-notice-box {
+    margin-top: 10px;
+    padding: 7px 10px;
+    background: #0e0b1a;
+    border: 2px solid #4dc9ff;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #c7f0ff;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .menu-btn {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 11px;
+  }
+
+  .menu-status-msg {
+    margin-top: 10px;
+    min-height: 18px;
+    font-size: 12px;
+    color: #ffd447;
+  }
+
+  /* Sub-Modals (Collection, Options, Support Us) */
+  .sub-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 4, 12, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 75;
+    padding: 16px;
+  }
+
+  .sub-modal-overlay.open {
+    display: flex;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #0e0b1a;
+    border: 2px solid #2b2444;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  .pixel-slider {
+    width: 130px;
+    accent-color: #ffaa2b;
+    cursor: pointer;
+  }
+
+  .collection-list {
+    max-height: 310px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    text-align: left;
+  }
+
+  .collection-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0e0b1a;
+    border: 2px solid #2b2444;
+    padding: 8px 10px;
+  }
+
+  .collection-item.unlocked {
+    border-color: #544682;
+  }
+
+  .collection-item.equipped {
+    border-color: #38d973;
+    background: #13221c;
+  }
+
+  /* Victory & Modal Overlay */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 4, 12, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  #modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-card {
+    max-width: 480px;
+    width: 100%;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 14px 0;
+    text-align: left;
+  }
+
+  .stat-cell {
+    background: #0e0b1a;
+    border: 2px solid #2b2444;
+    padding: 8px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .stat-val {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--accent-amber);
+    margin-top: 4px;
+  }
+
+  /* Responsive Mobile Stack */
+  @media (max-width: 820px) {
+    #workspace {
+      flex-direction: column;
+    }
+    #mine-pane {
+      flex: 1.05;
+    }
+    #forge-pane {
+      flex: 0.95;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 11px;
+    }
+    .goal-pill {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP TELEMETRY & GOAL HEADER -->
+  <header id="topbar" class="pixel-box">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="btn-open-menu" class="pixel-btn" title="Open Main Menu">MENU</button>
+      <span class="brand-title">⚒ DEEP IN THE CRUST</span>
+      <span id="prestige-tag" class="biome-badge" style="display:none; border-color:#ff4766; color:#ff8fa3;">NG+1</span>
+    </div>
+
+    <div class="goal-pill">
+      <span style="color:#ffaa2b; font-weight:700;">GOAL:</span>
+      <span id="goal-text">Reach 100m</span>
+      <div class="goal-progress-wrap">
+        <div id="goal-bar" class="goal-progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div id="run-timer" class="timer-box">00:00</div>
+      <button id="btn-download-save" class="pixel-btn pixel-btn-gold" title="Download Save File">DOWNLOAD SAVE</button>
+      <button id="btn-mute" class="pixel-btn" title="Toggle Chiptune Audio">SFX:ON</button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT WORKSPACE -->
+  <main id="workspace">
+    <!-- LEFT: PIXEL MINE SHAFT -->
+    <section id="mine-pane" class="pixel-box">
+      <div id="mine-hud-strip">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="color:#9c8fb8; font-weight:700;">DEPTH:</span>
+          <span id="hud-depth" class="pixel-font" style="font-size:11px; color:#fff;">0m / 1000m</span>
+        </div>
+        <span id="hud-biome" class="biome-badge">SURFACE OVERLOOK</span>
+      </div>
+      <div id="canvas-holder">
+        <canvas id="gameCanvas"></canvas>
+        <button id="btn-snap-miner" class="pixel-btn pixel-btn-gold">↓ MINER</button>
+        <div id="hint-toast">CLICK BLOCKS TO DIG • SCROLL OR DRAG EMPTY SHAFT TO INSPECT</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: FORGE & UPGRADES -->
+    <aside id="forge-pane" class="pixel-box">
+      <div id="resource-header">
+        <div class="res-top-row">
+          <div class="coin-display">
+            <canvas id="icon-coin" width="16" height="16" style="width:18px;height:18px;"></canvas>
+            <span id="hud-gold">0</span>
+          </div>
+          <div class="dps-display">
+            PWR: <span id="hud-pwr" style="color:#ffaa2b; font-weight:700;">4</span> | AUTO: <span id="hud-dps" style="color:#4dc9ff; font-weight:700;">2.0/s</span>
+          </div>
+        </div>
+
+        <div class="ore-bag-row">
+          <div class="ore-chips" id="ore-bag-list">
+            <span style="color:#776b94;">Satchel empty...</span>
+          </div>
+          <button id="btn-smelt" class="pixel-btn pixel-btn-gold" disabled>SMELT +0g</button>
+        </div>
+      </div>
+
+      <nav id="tab-bar">
+        <button class="tab-btn active" data-tab="pickaxe">PICKAXE<span id="badge-pickaxe" class="tab-badge" style="display:none;"></span></button>
+        <button class="tab-btn" data-tab="crew">CREW<span id="badge-crew" class="tab-badge" style="display:none;"></span></button>
+        <button class="tab-btn" data-tab="relics">RELICS<span id="badge-relics" class="tab-badge" style="display:none;"></span></button>
+      </nav>
+
+      <div id="tab-content"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- FULLSCREEN MAIN MENU OVERLAY -->
+<div id="main-menu-overlay" class="open">
+  <canvas id="menuBgCanvas"></canvas>
+  <div class="main-menu-card pixel-box-gold">
+    <div class="pixel-font" style="font-size:15px; color:#ffd447; text-shadow:2px 2px 0 #000; line-height:1.45;">DEEP IN THE CRUST</div>
+    <div style="font-size:12px; color:#d8d0eb; margin-top:4px;">1000m Descent • Real Ores &amp; Milestones</div>
+    <div class="beta-notice-box">
+      <strong style="color:#ffd447;">BETA NOTICE:</strong> This game is currently in <strong>Beta</strong> — future major updates are coming very soon!
+    </div>
+
+    <div style="margin:12px auto 4px; display:flex; justify-content:center;">
+      <canvas id="menuEmblemCanvas" width="96" height="56" style="width:192px; height:112px; border:2px solid #3f3563; background:#152d4d;"></canvas>
+    </div>
+
+    <div class="menu-buttons">
+      <button id="btn-menu-resume-game" class="pixel-btn pixel-btn-gold menu-btn" style="display:none; padding:9px 12px; font-size:10px;">RESUME RUN</button>
+      <button id="btn-menu-new-game" class="pixel-btn pixel-btn-emerald menu-btn">NEW GAME</button>
+      <button id="btn-menu-load-game" class="pixel-btn pixel-btn-gold menu-btn">LOAD GAME</button>
+      <button id="btn-menu-collection" class="pixel-btn menu-btn">COLLECTION</button>
+      <button id="btn-menu-options" class="pixel-btn menu-btn">OPTIONS</button>
+      <button id="btn-menu-support" class="pixel-btn menu-btn">SUPPORT US</button>
+    </div>
+    <input type="file" id="input-load-save" accept=".json,application/json" style="display:none;" />
+    <div id="menu-status-msg" class="menu-status-msg"></div>
+  </div>
+</div>
+
+<!-- COLLECTION REWARDS MODAL -->
+<div id="collection-modal" class="sub-modal-overlay">
+  <div class="modal-card pixel-box-gold" style="max-width:540px;">
+    <h2 class="pixel-font" style="font-size:13px; color:#ffd447; margin-bottom:6px;">MILESTONE COLLECTION</h2>
+    <div id="collection-summary" style="font-size:12px; color:#9c8fb8; margin-bottom:8px;">0 / 10 Milestones Unlocked (Every 100m up to 1000m)</div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button id="btn-reset-skin" class="pixel-btn" style="font-size:8px; padding:6px 8px;">DEFAULT MINER SKIN</button>
+      <button id="btn-reset-bg" class="pixel-btn" style="font-size:8px; padding:6px 8px;">DEFAULT SHAFT WALL</button>
+    </div>
+    <div id="collection-list" class="collection-list"></div>
+    <div style="margin-top:14px;">
+      <button id="btn-close-collection" class="pixel-btn pixel-btn-gold" style="padding:9px 18px;">BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPTIONS MODAL -->
+<div id="options-modal" class="sub-modal-overlay">
+  <div class="modal-card pixel-box-gold" style="max-width:420px;">
+    <h2 class="pixel-font" style="font-size:13px; color:#ffd447; margin-bottom:14px;">OPTIONS</h2>
+
+    <div class="option-row">
+      <div>
+        <div class="pixel-font" style="font-size:9px; color:#fff3d1;">SFX VOLUME</div>
+        <div id="opt-volume-label" style="font-size:11px; color:#9c8fb8; margin-top:3px;">100%</div>
+      </div>
+      <input id="opt-volume-slider" type="range" min="0" max="100" value="100" class="pixel-slider" />
+    </div>
+
+    <div class="option-row">
+      <div>
+        <div class="pixel-font" style="font-size:9px; color:#fff3d1;">SOUND EFFECTS</div>
+        <div style="font-size:11px; color:#9c8fb8; margin-top:3px;">Chiptune mining &amp; forge SFX</div>
+      </div>
+      <button id="opt-btn-sfx" class="pixel-btn pixel-btn-emerald">SFX:ON</button>
+    </div>
+
+    <div class="option-row">
+      <div>
+        <div class="pixel-font" style="font-size:9px; color:#fff3d1;">SHOW DAMAGE</div>
+        <div style="font-size:11px; color:#9c8fb8; margin-top:3px;">Floating hit &amp; loot numbers</div>
+      </div>
+      <button id="opt-btn-damage" class="pixel-btn pixel-btn-emerald">DAMAGE:ON</button>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button id="btn-close-options" class="pixel-btn pixel-btn-gold" style="padding:9px 18px;">DONE</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT US MODAL -->
+<div id="support-modal" class="sub-modal-overlay">
+  <div class="modal-card pixel-box-gold" style="max-width:420px;">
+    <h2 class="pixel-font" style="font-size:13px; color:#ffd447; margin-bottom:10px;">SUPPORT US</h2>
+    <p style="font-size:13px; color:#e5dcf7; line-height:1.45; margin-bottom:14px;">
+      Join the Deep in the Crust community Discord to share runs, suggest ores, and follow browser updates!
+    </p>
+    <div style="background:#0e0b1a; border:2px solid #2b2444; padding:8px; font-size:12px; color:#9de8ff; margin-bottom:14px; word-break:break-all;">
+      <span id="support-discord-display"></span>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <a id="btn-discord-link" href="#" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn-emerald" style="text-decoration:none; padding:10px 14px;">JOIN DISCORD</a>
+      <button id="btn-close-support" class="pixel-btn" style="padding:10px 14px;">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY MODAL OVERLAY -->
+<div id="modal-overlay">
+  <div class="modal-card pixel-box-gold">
+    <h2 id="modal-title" class="pixel-font" style="font-size:14px; color:#ffd447; margin-bottom:10px; line-height:1.45;">1000m MOUNTAIN CORE SHATTERED!</h2>
+    <p id="modal-subtitle" style="font-size:14px; color:#e5dcf7;">You conquered all 1000m of Deep in the Crust with the Core Shatterer!</p>
+    <div class="stat-grid" id="modal-stats"></div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+      <button id="btn-continue-endless" class="pixel-btn pixel-btn-emerald">ENDLESS DESCENT (NG+)</button>
+      <button id="btn-close-modal" class="pixel-btn">KEEP MINING</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * DEEP IN THE CRUST: 1000m Real-World Ores & Milestones
+ * Handcrafted 16x16 Pixel-Art Incremental Mining & Forge RPG
+ * Zero external image assets — all sprites generated pixel-by-pixel offscreen.
+ * ============================================================================
+ */
+
+// Replace this placeholder URL with your Discord server invite link when ready:
+const DISCORD_INVITE_URL = 'https://discord.gg/your-discord-server';
+
+// ----------------------------------------------------------------------------
+// 1. PROCEDURAL CHIPTUNE WEB AUDIO SYNTHESIZER
+// ----------------------------------------------------------------------------
+class ChiptuneAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.volume = 1.0;
+    this.lastHitTime = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  setVolume(val) {
+    this.volume = Math.max(0, Math.min(1, val));
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  playTone(freq, endFreq, duration, type = 'square', gainVal = 0.08, delay = 0) {
+    if (this.muted || this.volume <= 0.001) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    }
+
+    const scaledGain = Math.max(0.001, gainVal * this.volume);
+    gain.gain.setValueAtTime(scaledGain, now);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  playPickHit(isCrit = false) {
+    const now = performance.now();
+    if (now - this.lastHitTime < 42) return;
+    this.lastHitTime = now;
+    if (isCrit) {
+      this.playTone(920, 1480, 0.07, 'square', 0.09);
+      this.playTone(1320, 660, 0.09, 'triangle', 0.08, 0.02);
+    } else {
+      const jitter = (Math.random() - 0.5) * 90;
+      this.playTone(340 + jitter, 140, 0.055, 'square', 0.06);
+    }
+  }
+
+  playBlockBreak(tier = 1) {
+    const base = 180 + tier * 24;
+    this.playTone(base, 55, 0.12, 'sawtooth', 0.09);
+    this.playTone(base * 1.5, base * 0.6, 0.09, 'square', 0.06, 0.03);
+  }
+
+  playCoin() {
+    this.playTone(987.77, 987.77, 0.06, 'square', 0.07, 0);
+    this.playTone(1318.51, 1318.51, 0.14, 'square', 0.07, 0.06);
+  }
+
+  playForgeAnvil() {
+    this.playTone(1046.5, 523.25, 0.18, 'triangle', 0.12, 0);
+    this.playTone(1567.98, 1567.98, 0.22, 'square', 0.07, 0.04);
+  }
+
+  playExplosion() {
+    this.playTone(130, 32, 0.28, 'sawtooth', 0.13);
+    this.playTone(95, 28, 0.32, 'square', 0.11, 0.02);
+  }
+
+  playVictory() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+    notes.forEach((n, idx) => {
+      this.playTone(n, n, idx === notes.length - 1 ? 0.35 : 0.11, 'square', 0.09, times[idx]);
+    });
+  }
+}
+
+const sfx = new ChiptuneAudio();
+
+// ----------------------------------------------------------------------------
+// 2. PIXEL ART SPRITE ENGINE (16x16 Programmatic Pixel Matrices)
+// ----------------------------------------------------------------------------
+const PALETTE = {
+  '.': null,
+  'K': '#09070f',
+  'W': '#fff7e4',
+  'S': '#f2b880',
+  's': '#c98653',
+  'B': '#d96b27',
+  'b': '#943d12',
+  'H': '#ffaa2b',
+  'h': '#9e6819',
+  'T': '#3a579a',
+  't': '#233563',
+  'L': '#6e472b',
+  'l': '#422817',
+  'I': '#b8c4d4',
+  'i': '#6c7a8f',
+  'C': '#e87d48',
+  'c': '#9e4420',
+  'G': '#ffd447',
+  'g': '#b87d14',
+  'R': '#ff4766',
+  'r': '#9e1936',
+  'M': '#4dc9ff',
+  'm': '#1d75b8',
+  'V': '#c86bff',
+  'v': '#6922a8',
+  'E': '#38d973',
+  'e': '#188042',
+  'D': '#7d5a44',
+  'd': '#4d3527',
+  'Q': '#7c8294',
+  'q': '#494d5c',
+  'O': '#ff7b29',
+};
+
+function bakeSprite(rows, customMap = {}) {
+  const h = rows.length;
+  const w = rows[0].length;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < h; y++) {
+    const row = rows[y];
+    for (let x = 0; x < w; x++) {
+      const ch = row[x];
+      const color = customMap[ch] !== undefined ? customMap[ch] : PALETTE[ch];
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  return c;
+}
+
+const SPRITE_COIN = bakeSprite([
+  '.....KKKKKK.....',
+  '...KKGGGGGGKK...',
+  '..KGGWWWWGGGGK..',
+  '.KGGWGGGGGGgGGK.',
+  '.KGWGGGKKGGGgGK.',
+  'KGWGGGKKKKGGGgGK',
+  'KGWGGEKggKEGGgGK',
+  'KGWGGGKggKGGGgGK',
+  'KGWGGGKggKGGGgGK',
+  'KGWGGGKggKGGGgGK',
+  'KGWGGGKKKKGGGgGK',
+  '.KGgGGGKKGGGgGK.',
+  '.KGgGGGGGGGGgGK.',
+  '..KGggggggggGK..',
+  '...KKggggggKK...',
+  '.....KKKKKK.....',
+]);
+
+const SPRITE_DWARF_IDLE = bakeSprite([
+  '....KKKKKK......',
+  '...KHHHHHHK.....',
+  '..KHHWWWWWHK....',
+  '.KHHHHHHHHhhK...',
+  '.KKKKKKKKKKKK...',
+  '..KSSKSSKSSK....',
+  '..KSSSSsSSSK....',
+  '.KBBBBBBBBBBK...',
+  '.KBBbBBBBbBBK...',
+  '..KBBbBBbBBK....',
+  '..KTTTTTTTTK....',
+  '.KTTtTTTTtTTK...',
+  '.KSSKTTTTKSSK...',
+  '..KK.KLLK.KK....',
+  '.....KllK.......',
+  '....KK..KK......',
+]);
+
+const SPRITE_DWARF_SWING = bakeSprite([
+  '.....KKKKKK.....',
+  '....KHHHHHHK....',
+  '...KHHWWWWWHK...',
+  '..KHHHHHHHHhhK..',
+  '..KKKKKKKKKKKK..',
+  '...KSSKSSKSSK...',
+  '...KSSSSsSSSK...',
+  '..KBBBBBBBBBBK..',
+  '..KBBbBBBBbBBK..',
+  '...KBBbBBbBBK...',
+  '..KTTTTTTTTTK...',
+  '.KSSKTTtTTtTTK..',
+  '.KK.KTTTTKSSK...',
+  '....KLLK.KK.....',
+  '...KllK.........',
+  '..KK..KK........',
+]);
+
+function makePickaxeSprite(lightHex, darkHex) {
+  return bakeSprite([
+    '......KKKKKK....',
+    '....KKWWWWLLKK..',
+    '...KLLLLLLllLLK.',
+    '..KLLKKKKKKllLLK',
+    '.KLLK......KKllK',
+    '.KLK........KllK',
+    'KLK........KllK.',
+    'KK........KllK..',
+    '.........KllK...',
+    '........KllK....',
+    '.......KllK.....',
+    '......KllK......',
+    '.....KllK.......',
+    '....KllK........',
+    '...KllK.........',
+    '....KK..........',
+  ], {
+    'L': lightHex,
+    'l': darkHex,
+    'W': '#ffffff'
+  });
+}
+
+function makeDwarfVariantSprites(helmetL, helmetD, tunicL, tunicD, beardL, beardD) {
+  const map = {
+    'H': helmetL,
+    'h': helmetD,
+    'T': tunicL,
+    't': tunicD,
+    'B': beardL,
+    'b': beardD
+  };
+  return {
+    idle: bakeSprite([
+      '....KKKKKK......',
+      '...KHHHHHHK.....',
+      '..KHHWWWWWHK....',
+      '.KHHHHHHHHhhK...',
+      '.KKKKKKKKKKKK...',
+      '..KSSKSSKSSK....',
+      '..KSSSSsSSSK....',
+      '.KBBBBBBBBBBK...',
+      '.KBBbBBBBbBBK...',
+      '..KBBbBBbBBK....',
+      '..KTTTTTTTTK....',
+      '.KTTtTTTTtTTK...',
+      '.KSSKTTTTKSSK...',
+      '..KK.KLLK.KK....',
+      '.....KllK.......',
+      '....KK..KK......',
+    ], map),
+    swing: bakeSprite([
+      '.....KKKKKK.....',
+      '....KHHHHHHK....',
+      '...KHHWWWWWHK...',
+      '..KHHHHHHHHhhK..',
+      '..KKKKKKKKKKKK..',
+      '...KSSKSSKSSK...',
+      '...KSSSSsSSSK...',
+      '..KBBBBBBBBBBK..',
+      '..KBBbBBBBbBBK..',
+      '...KBBbBBbBBK...',
+      '..KTTTTTTTTTK...',
+      '.KSSKTTtTTtTTK..',
+      '.KK.KTTTTKSSK...',
+      '....KLLK.KK.....',
+      '...KllK.........',
+      '..KK..KK........',
+    ], map)
+  };
+}
+
+const SPRITE_CREW_LANTERN = bakeSprite([
+  '.....KKKKK......',
+  '....KTTTTTK.....',
+  '...KTTtTtTTK....',
+  '...KSSSSSSSK....',
+  '....KBBBBBK.....',
+  '...KTTTTTTTK....',
+  '..KSSKTTTKSSK...',
+  '..KK.KTTTK.KKK..',
+  '.....KLLLK.KGWK.',
+  '....KllKllKKWWK.',
+  '....KK..KK.KKKK.',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_CREW_CART = bakeSprite([
+  '................',
+  '................',
+  '.....KKKKKK.....',
+  '....KGGGGGGK....',
+  '...KGGMMMMGGK...',
+  '..KKKKKKKKKKKK..',
+  '..KIIIIIIIIiiK..',
+  '..KIiIIIIIIiiK..',
+  '..KIIIIIIIIiiK..',
+  '...KKKKKKKKKK...',
+  '....KKK..KKK....',
+  '...KIIK..KIIK...',
+  '...KKKK..KKKK...',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_CREW_BOMBER = bakeSprite([
+  '......KK........',
+  '.....KOWK.......',
+  '......KK........',
+  '....KKKKKK......',
+  '...KqqqqqqK.....',
+  '..KqWWqqqqqK....',
+  '..KqqqqqqqqK....',
+  '..KqqqRRqqqK....',
+  '..KqqqqqqqqK....',
+  '...KqqqqqqK.....',
+  '....KKKKKK......',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_CREW_SMITH = bakeSprite([
+  '....KKKKKK......',
+  '...KRRRRRRK.....',
+  '..KRRWWWWRRK....',
+  '..KSSSSsSSSK....',
+  '..KWWWWWWWWK....',
+  '.KWWWWbWWWWbK...',
+  '..KTTTTTTTTK....',
+  '.KSSKTTTTKSSK...',
+  '.KIIK.KK.KLLK...',
+  '.KKKK....KllK...',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_BOOTS = bakeSprite([
+  '................',
+  '................',
+  '...KKKK..KKKK...',
+  '..KOOOWK.KOOOWK.',
+  '..KOOOOOKKOOOOK.',
+  '..KOOoOOKKOOoOK.',
+  '..KOOoOOKKOOoOK.',
+  '.KOOOOOOKKOOOOK.',
+  'KOOOOOOOKOOOOOOK',
+  'KKKKKKKKKKKKKKKK',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_MAGNET = bakeSprite([
+  '................',
+  '...KKK....KKK...',
+  '..KIIIK..KIIIK..',
+  '..KIIIK..KIIIK..',
+  '..KRRRK..KMMMK..',
+  '..KRRRK..KMMMK..',
+  '..KRRRK..KMMMK..',
+  '...KRRKKKKMMK...',
+  '....KRRRRMMK....',
+  '.....KKKKKK.....',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_MONOCLE = bakeSprite([
+  '................',
+  '.....KKKKKK.....',
+  '...KKGGGGGGKK...',
+  '..KGGWWWWMMGGK..',
+  '..KGWMMMMMMMGK..',
+  '..KGMMMMMMMMGK..',
+  '..KGGMMMMMMGGK..',
+  '...KKGGGGGGKK...',
+  '.....KKKKKKG....',
+  '..........KG....',
+  '..........KG....',
+  '.........KG.....',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_GAUNTLET = bakeSprite([
+  '................',
+  '....KKKKKKKK....',
+  '...KVVWWWWVVK...',
+  '..KVVVVVVVVVVK..',
+  '..KVVGVVVVGVVK..',
+  '..KVVVVVVVVVVK..',
+  '...KVVvvvvVVK...',
+  '...KVVvvvvVVK...',
+  '....KGGGGGGK....',
+  '....KKKKKKKK....',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_CROWN = bakeSprite([
+  '................',
+  '................',
+  '..KK...KK...KK..',
+  '.KGGK.KGGK.KGGK.',
+  '.KGGRKGGGGKRGGK.',
+  '.KGGGGGGGGGGGGK.',
+  '.KGGMGGGGGGMGGK.',
+  '.KGGGGGGGGGGGGK.',
+  '.KKKKKKKKKKKKKK.',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_RELIC_CHARM = bakeSprite([
+  '................',
+  '.....KKKKKK.....',
+  '....KGGGGGGK....',
+  '...KGK....KGK...',
+  '....KKKKKKKK....',
+  '...KEEEEEEEEEK..',
+  '..KEEWWWWWWEEEK.',
+  '..KEEEEEEEEEEEK.',
+  '...KEEEEEEEEEK..',
+  '....KEEEeEEEK...',
+  '.....KEeeEEK....',
+  '......KKKKK.....',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+const SPRITE_CHEST = bakeSprite([
+  '................',
+  '..KKKKKKKKKKKK..',
+  '.KGGGGGGGGGGGGK.',
+  '.KGLLLLLLLLLLGK.',
+  '.KGLWWWWWWWWLGK.',
+  'KKKKKKKKKKKKKKKK',
+  'KGGLLKKGGKKLLGGK',
+  'KGGLLKGGGGKLLGGK',
+  'KGGLLKKGGKKLLGGK',
+  'KGGLLLLLLLLLLGGK',
+  '.KGGGGGGGGGGGGK.',
+  '.KKKKKKKKKKKKKK.',
+  '................',
+  '................',
+  '................',
+  '................',
+]);
+
+function lightenHex(hex, amt) {
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, ((num >> 16) & 255) + amt);
+  const g = Math.min(255, ((num >> 8) & 255) + amt);
+  const b = Math.min(255, (num & 255) + amt);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+function darkenHex(hex, amt) {
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, ((num >> 16) & 255) - amt);
+  const g = Math.max(0, ((num >> 8) & 255) - amt);
+  const b = Math.max(0, (num & 255) - amt);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+function bakeBlockTexture(baseLight, baseDark, speckColor = null, isCore = false) {
+  const rows = [];
+  for (let y = 0; y < 16; y++) {
+    let r = '';
+    for (let x = 0; x < 16; x++) {
+      if (x === 0 || y === 0) {
+        r += 'W';
+      } else if (x === 15 || y === 15) {
+        r += 'K';
+      } else {
+        const h = ((x * 37 + y * 17) ^ (x * y * 13)) & 15;
+        if (isCore && ((x - 7.5) ** 2 + (y - 7.5) ** 2 < 22)) {
+          r += (h % 3 === 0) ? 'W' : 'O';
+        } else if (speckColor && ((x + y) % 5 === 0 && (x * 3 + y) % 4 === 1)) {
+          r += 'O';
+        } else if (speckColor && ((x + y + 1) % 5 === 0 && (x * 3 + y) % 4 === 1)) {
+          r += 'W';
+        } else {
+          r += (h < 9) ? 'L' : 'D';
+        }
+      }
+    }
+    rows.push(r);
+  }
+  return bakeSprite(rows, {
+    'L': baseLight,
+    'D': baseDark,
+    'W': isCore ? '#fff3b0' : lightenHex(baseLight, 26),
+    'K': darkenHex(baseDark, 35),
+    'O': speckColor || baseLight
+  });
+}
+
+// ----------------------------------------------------------------------------
+// 3. GAME DATA DEFINITIONS (ORES, PICKAXES, CREW, RELICS, BIOMES, MILESTONES)
+// ----------------------------------------------------------------------------
+const ORES = {
+  dirt:       { id: 'dirt',       name: 'Loam',       color: '#8c5e3c', value: 1 },
+  stone:      { id: 'stone',      name: 'Slate',      color: '#7c8294', value: 3 },
+  quartz:     { id: 'quartz',     name: 'Quartz',     color: '#ebe6f7', value: 6 },
+  copper:     { id: 'copper',     name: 'Copper',     color: '#e87d48', value: 10 },
+  malachite:  { id: 'malachite',  name: 'Malachite',  color: '#29b87a', value: 18 },
+  iron:       { id: 'iron',       name: 'Iron',       color: '#b8c4d4', value: 28 },
+  topaz:      { id: 'topaz',      name: 'Topaz',      color: '#ff9e2c', value: 45 },
+  gold:       { id: 'gold',       name: 'Gold',       color: '#ffd447', value: 72 },
+  amethyst:   { id: 'amethyst',   name: 'Amethyst',   color: '#b56bff', value: 120 },
+  ruby:       { id: 'ruby',       name: 'Ruby',       color: '#ff4766', value: 195 },
+  emerald:    { id: 'emerald',    name: 'Emerald',    color: '#38d973', value: 320 },
+  sapphire:   { id: 'sapphire',   name: 'Sapphire',   color: '#3898ff', value: 520 },
+  diamond:    { id: 'diamond',    name: 'Diamond',    color: '#9cf6ff', value: 920 },
+  tanzanite:  { id: 'tanzanite',  name: 'Tanzanite',  color: '#7b61ff', value: 1650 },
+  obsidian:   { id: 'obsidian',   name: 'Obsidian',   color: '#5c4678', value: 2850 }
+};
+
+const BLOCK_TYPES = {
+  dirt:       { id: 'dirt',       ore: 'dirt',      hpMult: 1.0,  tex: bakeBlockTexture('#7d5a44', '#5c3f2e') },
+  stone:      { id: 'stone',      ore: 'stone',     hpMult: 1.8,  tex: bakeBlockTexture('#747b8c', '#505563') },
+  quartz:     { id: 'quartz',     ore: 'quartz',    hpMult: 2.3,  tex: bakeBlockTexture('#6e7385', '#4a4e5e', '#f7f2ff') },
+  copper:     { id: 'copper',     ore: 'copper',    hpMult: 2.9,  tex: bakeBlockTexture('#6e7382', '#4c505c', '#e87d48') },
+  malachite:  { id: 'malachite',  ore: 'malachite', hpMult: 3.6,  tex: bakeBlockTexture('#475c56', '#2e3d38', '#29b87a') },
+  iron:       { id: 'iron',       ore: 'iron',      hpMult: 4.5,  tex: bakeBlockTexture('#626878', '#424652', '#d4e2f5') },
+  topaz:      { id: 'topaz',      ore: 'topaz',     hpMult: 5.8,  tex: bakeBlockTexture('#665645', '#42362b', '#ff9e2c') },
+  gold:       { id: 'gold',       ore: 'gold',      hpMult: 7.2,  tex: bakeBlockTexture('#595266', '#3b3545', '#ffd447') },
+  amethyst:   { id: 'amethyst',   ore: 'amethyst',  hpMult: 9.2,  tex: bakeBlockTexture('#4c3d63', '#302542', '#b56bff') },
+  ruby:       { id: 'ruby',       ore: 'ruby',      hpMult: 11.8, tex: bakeBlockTexture('#57394a', '#38222f', '#ff4766') },
+  emerald:    { id: 'emerald',    ore: 'emerald',   hpMult: 15.0, tex: bakeBlockTexture('#355748', '#20382e', '#38d973') },
+  sapphire:   { id: 'sapphire',   ore: 'sapphire',  hpMult: 19.0, tex: bakeBlockTexture('#324869', '#1e2c42', '#3898ff') },
+  diamond:    { id: 'diamond',    ore: 'diamond',   hpMult: 24.5, tex: bakeBlockTexture('#3b5c6e', '#233945', '#9cf6ff') },
+  tanzanite:  { id: 'tanzanite',  ore: 'tanzanite', hpMult: 31.0, tex: bakeBlockTexture('#43386e', '#292145', '#7b61ff') },
+  obsidian:   { id: 'obsidian',   ore: 'obsidian',  hpMult: 39.0, tex: bakeBlockTexture('#2c213b', '#191224', '#8b5cf6') },
+  chest:      { id: 'chest',      ore: 'gold',      hpMult: 3.2,  tex: SPRITE_CHEST, isChest: true },
+  core:       { id: 'core',       ore: 'obsidian',  hpMult: 75.0, tex: bakeBlockTexture('#5e1928', '#330a14', '#ffae33', true), isBoss: true }
+};
+
+const PICKAXE_TIERS = [
+  { name: 'Rusty Pick',       power: 4,     speed: 1.0,  cost: 0,      light: '#9e6b4b', dark: '#5e3c26', desc: 'Chipped iron. Gets the job done.' },
+  { name: 'Copper Pick',      power: 11,    speed: 1.15, cost: 45,     light: '#e87d48', dark: '#9e4420', desc: 'Warm forged edge. +15% swing speed.' },
+  { name: 'Forged Iron',      power: 28,    speed: 1.3,  cost: 210,    light: '#c9d6e8', dark: '#6c7a8f', desc: 'Tempered steel head. Bites deep into stone.' },
+  { name: 'Gilded Broadpick', power: 72,    speed: 1.45, cost: 850,    light: '#ffd447', dark: '#b87d14', desc: 'Heavy gold-inlaid head. +25% ore yield.' },
+  { name: 'Ruby Drill',       power: 185,   speed: 1.65, cost: 3200,   light: '#ff4766', dark: '#9e1936', desc: 'Resonant crimson crystal edge.' },
+  { name: 'Mythril Cleaver',  power: 460,   speed: 1.85, cost: 11500,  light: '#4dc9ff', dark: '#1d75b8', desc: 'Featherlight sky-metal. Rapid strikes.' },
+  { name: 'Obsidian Breaker', power: 1150,  speed: 2.05, cost: 39000,  light: '#9c59d1', dark: '#4c2175', desc: 'Volcanic glass teeth shatter dense veins.' },
+  { name: 'Starlight Pick',   power: 2800,  speed: 2.3,  cost: 125000, light: '#fff2a6', dark: '#52b2cf', desc: 'Forged from fallen meteor shards.' },
+  { name: 'Dragonbone',       power: 6800,  speed: 2.6,  cost: 390000, light: '#ff7b29', dark: '#8f2414', desc: 'Scorches blocks with molten shockwaves.' },
+  { name: 'Core Shatterer',   power: 18000, speed: 3.0,  cost: 1150000,light: '#38d973', dark: '#ff4766', desc: 'Ultimate relic weapon. Ready for deep strata!' }
+];
+
+PICKAXE_TIERS.forEach(p => {
+  p.sprite = makePickaxeSprite(p.light, p.dark);
+});
+
+const CREW_DEFS = [
+  {
+    id: 'lantern',
+    name: 'Lantern Boy',
+    sprite: SPRITE_CREW_LANTERN,
+    baseCost: 35,
+    costScale: 1.52,
+    desc: 'Illuminates Sweet Spots (+4% Crit Chance & +25% Crit DMG per rank).'
+  },
+  {
+    id: 'cart',
+    name: 'Minecart Rail',
+    sprite: SPRITE_CREW_CART,
+    baseCost: 90,
+    costScale: 1.58,
+    desc: 'Auto-smelts 15% of mined ore instantly & boosts all Gold value +18%/lvl.'
+  },
+  {
+    id: 'bomber',
+    name: 'Blast Miner',
+    sprite: SPRITE_CREW_BOMBER,
+    baseCost: 260,
+    costScale: 1.65,
+    desc: 'Tosses pixel dynamite every 4.5s, blasting the active row!'
+  },
+  {
+    id: 'smith',
+    name: 'Rune Smith',
+    sprite: SPRITE_CREW_SMITH,
+    baseCost: 750,
+    costScale: 1.72,
+    desc: 'Hammers runes that multiply Pickaxe & Crew DPS by +30% per rank.'
+  }
+];
+
+const RELIC_DEFS = [
+  {
+    id: 'boots',
+    name: 'Molten Boots',
+    sprite: SPRITE_RELIC_BOOTS,
+    cost: 450,
+    desc: '+35% Auto-Swing & Click Strike speed across the whole shaft.'
+  },
+  {
+    id: 'magnet',
+    name: 'Lodestone Ring',
+    sprite: SPRITE_RELIC_MAGNET,
+    cost: 1800,
+    desc: '+45% Ore & Gold dropped from every shattered block.'
+  },
+  {
+    id: 'monocle',
+    name: 'Crit Monocle',
+    sprite: SPRITE_RELIC_MONOCLE,
+    cost: 6500,
+    desc: '+18% Sweet Spot Crit Chance & Crits splash 50% DMG to neighbors.'
+  },
+  {
+    id: 'gauntlet',
+    name: 'Twin-Strike Glove',
+    sprite: SPRITE_RELIC_GAUNTLET,
+    cost: 24000,
+    desc: 'Every swing strikes TWICE (2nd strike deals 75% power).'
+  },
+  {
+    id: 'charm',
+    name: 'Emerald Vein Charm',
+    sprite: SPRITE_RELIC_CHARM,
+    cost: 68000,
+    desc: '+40% Pickaxe Power & +25% Smelted Gold value.'
+  },
+  {
+    id: 'crown',
+    name: 'Deepking Crown',
+    sprite: SPRITE_RELIC_CROWN,
+    cost: 195000,
+    desc: '+50% Critical Damage & +25% Blast Miner TNT frequency.'
+  }
+];
+
+const MILESTONE_REWARDS = [
+  {
+    id: 'skin_cobalt_engineer',
+    depth: 100,
+    type: 'skin',
+    name: 'Cobalt Engineer Skin',
+    desc: 'Sapphire-trimmed visor & cobalt tunic for the miner.',
+    sprites: makeDwarfVariantSprites('#4dc9ff', '#1d75b8', '#246b9e', '#143f61', '#d96b27', '#943d12')
+  },
+  {
+    id: 'bg_copper_foundry',
+    depth: 200,
+    type: 'background',
+    name: 'Copper Foundry Shaft',
+    desc: 'Warm bronze-veined rock walls and glowing smelter hearth.',
+    palette: { wallL: '#5c3b2c', wallD: '#3b2419', vein: '#e87d48', backL: '#2b1b14', backD: '#1a100c' }
+  },
+  {
+    id: 'skin_malachite_scout',
+    depth: 300,
+    type: 'skin',
+    name: 'Malachite Warden Skin',
+    desc: 'Verdant malachite helm & forest-trimmed mining gear.',
+    sprites: makeDwarfVariantSprites('#38d973', '#188042', '#1f6e4a', '#11422c', '#b85d28', '#753411')
+  },
+  {
+    id: 'bg_amethyst_cavern',
+    depth: 400,
+    type: 'background',
+    name: 'Amethyst Geode Shaft',
+    desc: 'Deep violet crystal-flecked stone walls.',
+    palette: { wallL: '#4a3566', wallD: '#2e2042', vein: '#b56bff', backL: '#241836', backD: '#150d21' }
+  },
+  {
+    id: 'skin_ember_forgemaster',
+    depth: 500,
+    type: 'skin',
+    name: 'Ember Forgemaster Skin',
+    desc: 'Molten topaz crest, crimson mail & bright flame beard.',
+    sprites: makeDwarfVariantSprites('#ff9e2c', '#a8520a', '#9c2b3d', '#5c1420', '#ff6b2b', '#9e2b08')
+  },
+  {
+    id: 'bg_emerald_grotto',
+    depth: 600,
+    type: 'background',
+    name: 'Emerald Grotto Shaft',
+    desc: 'Rich jade-tinted deep strata with emerald veins.',
+    palette: { wallL: '#2b5446', wallD: '#19332a', vein: '#38d973', backL: '#152922', backD: '#0b1713' }
+  },
+  {
+    id: 'skin_sapphire_delver',
+    depth: 700,
+    type: 'skin',
+    name: 'Sapphire Delver Skin',
+    desc: 'Deep-sea sapphire helmet & frost-indigo tunic.',
+    sprites: makeDwarfVariantSprites('#70c4ff', '#266ca8', '#2b478a', '#172752', '#d99341', '#8c551b')
+  },
+  {
+    id: 'bg_sapphire_trench',
+    depth: 800,
+    type: 'background',
+    name: 'Sapphire Trench Shaft',
+    desc: 'Midnight slate and sapphire-veined cavern walls.',
+    palette: { wallL: '#2b4063', wallD: '#18243b', vein: '#3898ff', backL: '#131d30', backD: '#090f1a' }
+  },
+  {
+    id: 'skin_diamond_vanguard',
+    depth: 900,
+    type: 'skin',
+    name: 'Diamond Vanguard Skin',
+    desc: 'Crystalline diamond helm, royal violet cloak & silver beard.',
+    sprites: makeDwarfVariantSprites('#b8f9ff', '#499cb0', '#5b3794', '#311b54', '#d8e2f0', '#7e8ba3')
+  },
+  {
+    id: 'bg_tanzanite_abyss',
+    depth: 1000,
+    type: 'background',
+    name: 'Tanzanite Core Shaft',
+    desc: '1000m abyssal stone infused with radiant tanzanite.',
+    palette: { wallL: '#3b2d69', wallD: '#221940', vein: '#9cf6ff', backL: '#1b1433', backD: '#0e0a1c' }
+  }
+];
+
+function getBiomeInfo(depth) {
+  if (depth === 0) return { name: 'SURFACE OVERLOOK', bgTop: '#2b588c', bgBot: '#0c0a14', accent: '#38d973' };
+  if (depth < 100) return { name: 'QUARTZ & COPPER', bgTop: '#161124', bgBot: '#0c0a14', accent: '#e87d48' };
+  if (depth < 200) return { name: 'MALACHITE & IRON', bgTop: '#141f24', bgBot: '#0a0f12', accent: '#29b87a' };
+  if (depth < 300) return { name: 'TOPAZ & GOLD', bgTop: '#211912', bgBot: '#100c08', accent: '#ffd447' };
+  if (depth < 400) return { name: 'AMETHYST CAVERNS', bgTop: '#1c1329', bgBot: '#0d0814', accent: '#b56bff' };
+  if (depth < 500) return { name: 'RUBY DEEP VEINS', bgTop: '#291218', bgBot: '#12070a', accent: '#ff4766' };
+  if (depth < 600) return { name: 'EMERALD GROTTO', bgTop: '#11241c', bgBot: '#08120e', accent: '#38d973' };
+  if (depth < 700) return { name: 'SAPPHIRE TRENCH', bgTop: '#121d2e', bgBot: '#080e17', accent: '#3898ff' };
+  if (depth < 800) return { name: 'DIAMOND STRATA', bgTop: '#132630', bgBot: '#081217', accent: '#9cf6ff' };
+  if (depth < 900) return { name: 'TANZANITE ABYSS', bgTop: '#1d1433', bgBot: '#0c0817', accent: '#7b61ff' };
+  return { name: 'OBSIDIAN SANCTUM', bgTop: '#261029', bgBot: '#0d0612', accent: '#ff4766' };
+}
+
+// ----------------------------------------------------------------------------
+// 4. GAME STATE & PERSISTENT WORLD ROWS
+// ----------------------------------------------------------------------------
+const COLS = 5;
+const VISIBLE_ROWS = 6;
+const MILESTONE_STEP = 100;
+const MAX_MILESTONE_DEPTH = 1000;
+
+const state = {
+  gold: 0,
+  bag: {
+    dirt: 0, stone: 0, quartz: 0, copper: 0, malachite: 0,
+    iron: 0, topaz: 0, gold: 0, amethyst: 0, ruby: 0,
+    emerald: 0, sapphire: 0, diamond: 0, tanzanite: 0, obsidian: 0
+  },
+  depth: 0,
+  maxDepthGoal: 1000,
+  milestoneTarget: 100,
+  ngPlus: 0,
+  pickaxeTier: 0,
+  crew: { lantern: 0, cart: 0, bomber: 0, smith: 0 },
+  relics: { boots: false, magnet: false, monocle: false, gauntlet: false, charm: false, crown: false },
+  unlockedRewards: {},
+  equippedSkin: null,
+  equippedBackground: null,
+  activeTab: 'pickaxe',
+  showDamage: true,
+
+  worldRows: [],
+  targetCol: 2,
+  minerX: 2,
+  cameraDepth: 0,
+  manualScrollOffset: 0,
+  isPanning: false,
+  panStartY: 0,
+  panStartOffset: 0,
+
+  swingTimer: 0,
+  swingAnim: 0,
+  bombTimer: 4.5,
+  isPointerDown: false,
+  pointerCol: -1,
+  pointerWorldRow: -1,
+  clickCooldown: 0,
+
+  shakeTime: 0,
+  shakeMag: 0,
+  hitStop: 0,
+  particles: [],
+  floatingTexts: [],
+
+  startTime: performance.now(),
+  elapsedSec: 0,
+  victoryAchieved: false,
+  stats: {
+    blocksBroken: 0,
+    totalGoldEarned: 0,
+    critsLanded: 0,
+    relicsFound: 0
+  }
+};
+
+let uiDirty = true;
+
+// ----------------------------------------------------------------------------
+// 5. STAT FORMULAS & SCALING ENGINE
+// ----------------------------------------------------------------------------
+function getNgScale() {
+  return Math.pow(3.5, state.ngPlus);
+}
+
+function getPickaxePower() {
+  const base = PICKAXE_TIERS[state.pickaxeTier].power;
+  const smithMult = 1 + state.crew.smith * 0.30;
+  const charmMult = state.relics.charm ? 1.40 : 1.0;
+  return Math.round(base * smithMult * charmMult);
+}
+
+function getSwingSpeed() {
+  const base = PICKAXE_TIERS[state.pickaxeTier].speed;
+  const bootsMult = state.relics.boots ? 1.35 : 1.0;
+  return base * bootsMult;
+}
+
+function getCritChance() {
+  let chance = 0.08 + state.crew.lantern * 0.04;
+  if (state.relics.monocle) chance += 0.18;
+  return Math.min(0.85, chance);
+}
+
+function getCritMult() {
+  let mult = 2.2 + state.crew.lantern * 0.25;
+  if (state.relics.crown) mult += 0.50;
+  return mult;
+}
+
+function getGoldMultiplier() {
+  let mult = 1 + state.crew.cart * 0.18;
+  if (state.pickaxeTier >= 3) mult *= 1.25;
+  if (state.relics.magnet) mult *= 1.45;
+  if (state.relics.charm) mult *= 1.25;
+  return mult;
+}
+
+function getAutoDps() {
+  const pwr = getPickaxePower();
+  const spd = getSwingSpeed();
+  const twinMult = state.relics.gauntlet ? 1.75 : 1.0;
+  const critAvg = 1 + getCritChance() * (getCritMult() - 1);
+  return pwr * spd * twinMult * critAvg;
+}
+
+function getCrewCost(crewDef) {
+  const lvl = state.crew[crewDef.id];
+  return Math.floor(crewDef.baseCost * Math.pow(crewDef.costScale, lvl));
+}
+
+function getBagValue() {
+  let raw = 0;
+  for (const key in state.bag) {
+    raw += state.bag[key] * ORES[key].value;
+  }
+  return Math.floor(raw * getGoldMultiplier());
+}
+
+function formatNum(n) {
+  if (n < 1000) return Math.floor(n).toString();
+  if (n < 1e6) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  if (n < 1e9) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+  return (n / 1e9).toFixed(2) + 'B';
+}
+
+// ----------------------------------------------------------------------------
+// 6. PERSISTENT WORLD LAYER & BLOCK GENERATION
+// ----------------------------------------------------------------------------
+function generateRow(depthLevel) {
+  const row = [];
+  const ngScale = getNgScale();
+
+  if (depthLevel % 100 === 0) {
+    const bossHp = Math.floor(145000 * Math.pow(1.0185, depthLevel - 1) * ngScale);
+    for (let c = 0; c < COLS; c++) {
+      if (c === 2) {
+        row.push({
+          type: BLOCK_TYPES.core,
+          hp: bossHp,
+          maxHp: bossHp,
+          flash: 0
+        });
+      } else {
+        const guardHp = Math.floor(16000 * Math.pow(1.0185, depthLevel - 1) * ngScale);
+        row.push({
+          type: BLOCK_TYPES.obsidian,
+          hp: guardHp,
+          maxHp: guardHp,
+          flash: 0
+        });
+      }
+    }
+    return row;
+  }
+
+  const baseRowHp = 14 * Math.pow(1.0195, depthLevel - 1) * ngScale;
+
+  for (let c = 0; c < COLS; c++) {
+    if (depthLevel % 25 === 0 && c === 2) {
+      const chestHp = Math.floor(baseRowHp * 2.4);
+      row.push({
+        type: BLOCK_TYPES.chest,
+        hp: chestHp,
+        maxHp: chestHp,
+        flash: 0
+      });
+      continue;
+    }
+
+    const bType = pickBlockTypeForDepth(depthLevel);
+    const variance = 0.88 + Math.random() * 0.24;
+    const hp = Math.max(5, Math.floor(baseRowHp * bType.hpMult * variance));
+    row.push({
+      type: bType,
+      hp,
+      maxHp: hp,
+      flash: 0
+    });
+  }
+  return row;
+}
+
+function pickBlockTypeForDepth(d) {
+  const r = Math.random();
+  if (d < 25) {
+    return r < 0.45 ? BLOCK_TYPES.dirt : (r < 0.78 ? BLOCK_TYPES.stone : (r < 0.94 ? BLOCK_TYPES.quartz : BLOCK_TYPES.copper));
+  }
+  if (d < 60) {
+    return r < 0.25 ? BLOCK_TYPES.stone : (r < 0.52 ? BLOCK_TYPES.quartz : (r < 0.80 ? BLOCK_TYPES.copper : BLOCK_TYPES.malachite));
+  }
+  if (d < 120) {
+    return r < 0.25 ? BLOCK_TYPES.copper : (r < 0.52 ? BLOCK_TYPES.malachite : (r < 0.80 ? BLOCK_TYPES.iron : BLOCK_TYPES.topaz));
+  }
+  if (d < 220) {
+    return r < 0.25 ? BLOCK_TYPES.iron : (r < 0.52 ? BLOCK_TYPES.topaz : (r < 0.80 ? BLOCK_TYPES.gold : BLOCK_TYPES.amethyst));
+  }
+  if (d < 360) {
+    return r < 0.25 ? BLOCK_TYPES.gold : (r < 0.52 ? BLOCK_TYPES.amethyst : (r < 0.80 ? BLOCK_TYPES.ruby : BLOCK_TYPES.emerald));
+  }
+  if (d < 520) {
+    return r < 0.25 ? BLOCK_TYPES.ruby : (r < 0.52 ? BLOCK_TYPES.emerald : (r < 0.80 ? BLOCK_TYPES.sapphire : BLOCK_TYPES.diamond));
+  }
+  if (d < 720) {
+    return r < 0.25 ? BLOCK_TYPES.emerald : (r < 0.52 ? BLOCK_TYPES.sapphire : (r < 0.80 ? BLOCK_TYPES.diamond : BLOCK_TYPES.tanzanite));
+  }
+  if (d < 900) {
+    return r < 0.25 ? BLOCK_TYPES.sapphire : (r < 0.55 ? BLOCK_TYPES.diamond : (r < 0.82 ? BLOCK_TYPES.tanzanite : BLOCK_TYPES.obsidian));
+  }
+  return r < 0.22 ? BLOCK_TYPES.diamond : (r < 0.56 ? BLOCK_TYPES.tanzanite : BLOCK_TYPES.obsidian);
+}
+
+function ensureWorldRowsGenerated(minRowCount) {
+  while (state.worldRows.length < minRowCount) {
+    const depthLevel = state.worldRows.length + 1;
+    state.worldRows.push(generateRow(depthLevel));
+  }
+}
+
+function initMineGrid() {
+  state.worldRows = [];
+  ensureWorldRowsGenerated(25);
+}
+
+// ----------------------------------------------------------------------------
+// 7. CANVAS COORDINATE MAPPING & VIEWPORT SIZING
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const holder = document.getElementById('canvas-holder');
+
+let viewW = 400;
+let viewH = 500;
+let layoutMetrics = { blockSize: 56, gridX: 20, minerAnchorY: 165 };
+
+function getEffectiveCameraDepth() {
+  return Math.max(0, Math.min(state.depth, state.cameraDepth + state.manualScrollOffset));
+}
+
+function getSurfaceScreenY() {
+  const { blockSize, minerAnchorY } = layoutMetrics;
+  return minerAnchorY - getEffectiveCameraDepth() * blockSize;
+}
+
+function getBlockScreenCenter(col, worldRowIdx) {
+  const { blockSize, gridX } = layoutMetrics;
+  const surfaceY = getSurfaceScreenY();
+  return {
+    x: gridX + col * blockSize + blockSize / 2,
+    y: surfaceY + worldRowIdx * blockSize + blockSize / 2
+  };
+}
+
+function screenToGridCell(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  const { blockSize, gridX } = layoutMetrics;
+  const surfaceY = getSurfaceScreenY();
+  const col = Math.floor((x - gridX) / blockSize);
+  const worldRow = Math.floor((y - surfaceY) / blockSize);
+  if (col >= 0 && col < COLS && worldRow >= 0 && worldRow < state.worldRows.length) {
+    return { col, worldRow };
+  }
+  return { col: -1, worldRow: -1 };
+}
+
+function resizeCanvas() {
+  const rect = holder.getBoundingClientRect();
+  viewW = Math.max(240, Math.floor(rect.width));
+  viewH = Math.max(260, Math.floor(rect.height));
+  canvas.width = viewW;
+  canvas.height = viewH;
+  ctx.imageSmoothingEnabled = false;
+
+  const maxBlockW = Math.floor((viewW - 44) / COLS);
+  const maxBlockH = Math.floor((viewH - 135) / 4.8);
+  const blockSize = Math.max(36, Math.min(76, Math.min(maxBlockW, maxBlockH)));
+  const gridW = blockSize * COLS;
+  const gridX = Math.floor((viewW - gridW) / 2);
+  const minerAnchorY = Math.max(115, Math.floor(viewH * 0.31));
+
+  layoutMetrics = { blockSize, gridX, minerAnchorY };
+  renderMenuBackdrop(performance.now() / 1000);
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+// ----------------------------------------------------------------------------
+// 8. COMBAT, MINING, MILESTONES & VICTORY MECHANICS
+// ----------------------------------------------------------------------------
+function selectBestTargetCol() {
+  const frontierRow = state.worldRows[state.depth];
+  if (!frontierRow) return 2;
+  if (state.isPointerDown && state.pointerCol >= 0 && frontierRow[state.pointerCol]) {
+    return state.pointerCol;
+  }
+  if (frontierRow[state.targetCol]) return state.targetCol;
+
+  let bestCol = -1;
+  let lowestHp = Infinity;
+  for (let c = 0; c < COLS; c++) {
+    if (frontierRow[c] && frontierRow[c].hp < lowestHp) {
+      lowestHp = frontierRow[c].hp;
+      bestCol = c;
+    }
+  }
+  return bestCol >= 0 ? bestCol : 2;
+}
+
+function strikeBlock(col, worldRowIdx = state.depth, isManualClick = false, damageScale = 1.0) {
+  const row = state.worldRows[worldRowIdx];
+  if (!row || !row[col]) return;
+
+  let dmg = getPickaxePower() * damageScale;
+  const isCrit = Math.random() < getCritChance() || (isManualClick && Math.random() < 0.28);
+
+  if (isCrit) {
+    dmg *= getCritMult();
+    state.stats.critsLanded++;
+  }
+  dmg = Math.max(1, Math.floor(dmg));
+
+  applyDamageToBlock(col, worldRowIdx, dmg, isCrit);
+
+  if (isCrit && state.relics.monocle) {
+    const splash = Math.max(1, Math.floor(dmg * 0.5));
+    if (col > 0 && row[col - 1]) applyDamageToBlock(col - 1, worldRowIdx, splash, false, true);
+    if (col < COLS - 1 && row[col + 1]) applyDamageToBlock(col + 1, worldRowIdx, splash, false, true);
+  }
+}
+
+function applyDamageToBlock(col, worldRowIdx, dmg, isCrit = false, isSplash = false) {
+  const row = state.worldRows[worldRowIdx];
+  if (!row || !row[col]) return;
+  const block = row[col];
+
+  block.hp -= dmg;
+  block.flash = 0.11;
+
+  const pos = getBlockScreenCenter(col, worldRowIdx);
+
+  if (!isSplash) {
+    sfx.playPickHit(isCrit);
+    spawnParticles(pos.x, pos.y, isCrit ? '#ffd447' : ORES[block.type.ore].color, isCrit ? 7 : 3);
+  }
+
+  if (state.showDamage) {
+    spawnFloatingText(
+      pos.x + (Math.random() - 0.5) * 18,
+      pos.y - 10,
+      isCrit ? `${formatNum(dmg)}!` : formatNum(dmg),
+      isCrit ? '#ffd447' : (isSplash ? '#4dc9ff' : '#ffffff'),
+      isCrit ? 12 : 9
+    );
+  }
+
+  if (block.hp <= 0) {
+    shatterBlock(col, worldRowIdx);
+  }
+}
+
+function shatterBlock(col, worldRowIdx) {
+  const row = state.worldRows[worldRowIdx];
+  if (!row || !row[col]) return;
+  const block = row[col];
+  row[col] = null;
+
+  state.stats.blocksBroken++;
+  const pos = getBlockScreenCenter(col, worldRowIdx);
+
+  state.shakeTime = block.type.isBoss ? 0.35 : 0.09;
+  state.shakeMag = block.type.isBoss ? 8 : 3;
+  if (block.type.isBoss) state.hitStop = 0.06;
+
+  sfx.playBlockBreak(Math.min(10, Math.floor((worldRowIdx + 1) / 80) + 1));
+  spawnParticles(pos.x, pos.y, ORES[block.type.ore].color, block.type.isBoss ? 36 : 12);
+
+  if (block.type.isChest) {
+    const bonusGold = Math.floor(65 * Math.pow(1.019, worldRowIdx + 1) * getGoldMultiplier());
+    state.gold += bonusGold;
+    state.stats.totalGoldEarned += bonusGold;
+    sfx.playCoin();
+    spawnFloatingText(pos.x, pos.y - 16, `CHEST +${formatNum(bonusGold)}g!`, '#ffd447', 12);
+
+    const unowned = RELIC_DEFS.filter(r => !state.relics[r.id]);
+    if (unowned.length > 0) {
+      const gift = unowned[0];
+      state.relics[gift.id] = true;
+      state.stats.relicsFound++;
+      spawnFloatingText(pos.x, pos.y - 34, `RELIC: ${gift.name.toUpperCase()}!`, '#38d973', 11);
+    }
+  } else {
+    const oreKey = block.type.ore;
+    const yieldAmt = state.relics.magnet ? 2 : 1;
+    const autoSmeltRatio = Math.min(1, state.crew.cart * 0.15);
+
+    if (Math.random() < autoSmeltRatio) {
+      const instantGold = Math.max(1, Math.floor(ORES[oreKey].value * yieldAmt * getGoldMultiplier()));
+      state.gold += instantGold;
+      state.stats.totalGoldEarned += instantGold;
+      spawnFloatingText(pos.x, pos.y - 14, `+${formatNum(instantGold)}g`, '#ffd447', 10);
+    } else {
+      state.bag[oreKey] += yieldAmt;
+      if (state.showDamage) {
+        spawnFloatingText(pos.x, pos.y - 14, `+${yieldAmt} ${ORES[oreKey].name}`, ORES[oreKey].color, 9);
+      }
+    }
+  }
+
+  if (block.type.isBoss) {
+    triggerVictory();
+  }
+
+  while (state.worldRows[state.depth] && state.worldRows[state.depth].every(b => b === null)) {
+    advanceDepth();
+  }
+  uiDirty = true;
+}
+
+function checkMilestoneProgress() {
+  let unlockedAny = false;
+  while (state.milestoneTarget <= MAX_MILESTONE_DEPTH && state.depth >= state.milestoneTarget) {
+    const reached = state.milestoneTarget;
+    const reward = MILESTONE_REWARDS.find(m => m.depth === reached);
+    if (reward && !state.unlockedRewards[reward.id]) {
+      state.unlockedRewards[reward.id] = true;
+      if (reward.type === 'skin' && !state.equippedSkin) {
+        state.equippedSkin = reward.id;
+      } else if (reward.type === 'background' && !state.equippedBackground) {
+        state.equippedBackground = reward.id;
+      }
+      sfx.playVictory();
+      const pos = getBlockScreenCenter(state.targetCol, state.depth);
+      spawnFloatingText(pos.x, pos.y - 34, `${reached}m UNLOCK: ${reward.name.toUpperCase()}!`, '#38d973', 11);
+      unlockedAny = true;
+    }
+
+    if (reached < MAX_MILESTONE_DEPTH) {
+      state.milestoneTarget = reached + MILESTONE_STEP;
+    } else {
+      state.milestoneTarget = MAX_MILESTONE_DEPTH;
+      break;
+    }
+  }
+  if (unlockedAny) {
+    uiDirty = true;
+  }
+}
+
+function advanceDepth() {
+  state.depth++;
+  ensureWorldRowsGenerated(state.depth + 20);
+  state.targetCol = selectBestTargetCol();
+  checkMilestoneProgress();
+  uiDirty = true;
+}
+
+function triggerDynamiteBlast() {
+  const row = state.worldRows[state.depth];
+  if (!row) return;
+  sfx.playExplosion();
+  state.shakeTime = 0.25;
+  state.shakeMag = 7;
+
+  const bombDmg = Math.max(5, Math.floor(getPickaxePower() * (1.8 + state.crew.bomber * 0.85)));
+  for (let c = 0; c < COLS; c++) {
+    if (row[c]) {
+      const pos = getBlockScreenCenter(c, state.depth);
+      spawnParticles(pos.x, pos.y, '#ff7b29', 9);
+      applyDamageToBlock(c, state.depth, bombDmg, false, true);
+    }
+  }
+  const centerPos = getBlockScreenCenter(2, state.depth);
+  spawnFloatingText(centerPos.x, centerPos.y - 24, `TNT ${formatNum(bombDmg)}!`, '#ff7b29', 11);
+}
+
+function triggerVictory() {
+  if (state.victoryAchieved) return;
+  state.victoryAchieved = true;
+  sfx.playVictory();
+
+  const mins = Math.floor(state.elapsedSec / 60);
+  const secs = Math.floor(state.elapsedSec % 60);
+  const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  document.getElementById('modal-title').textContent = state.ngPlus > 0
+    ? `NG+${state.ngPlus} 1000m CORE SHATTERED!`
+    : '1000m MOUNTAIN CORE SHATTERED!';
+  document.getElementById('modal-subtitle').textContent =
+    `You conquered all 1000m of Deep in the Crust with the ${PICKAXE_TIERS[state.pickaxeTier].name}!`;
+
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="stat-cell"><div class="stat-label">DESCENT TIME</div><div class="stat-val">${timeStr}</div></div>
+    <div class="stat-cell"><div class="stat-label">BLOCKS SHATTERED</div><div class="stat-val">${formatNum(state.stats.blocksBroken)}</div></div>
+    <div class="stat-cell"><div class="stat-label">TOTAL GOLD SMELTED</div><div class="stat-val">${formatNum(state.stats.totalGoldEarned)}</div></div>
+    <div class="stat-cell"><div class="stat-label">CRITICAL STRIKES</div><div class="stat-val">${formatNum(state.stats.critsLanded)}</div></div>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+// ----------------------------------------------------------------------------
+// 9. PARTICLES & FLOATING COMBAT TEXT
+// ----------------------------------------------------------------------------
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 45 + Math.random() * 140;
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 40,
+      size: Math.random() < 0.5 ? 3 : 4,
+      color,
+      life: 0.32 + Math.random() * 0.25
+    });
+  }
+}
+
+function spawnFloatingText(x, y, text, color, size = 10) {
+  state.floatingTexts.push({
+    x,
+    y,
+    vy: -42,
+    text,
+    color,
+    size,
+    life: 0.72
+  });
+}
+
+// ----------------------------------------------------------------------------
+// 10. PIXEL-ART SURFACE OVERLOOK, MENU EMBLEM & SHAFT RENDERER
+// ----------------------------------------------------------------------------
+const WALL_TEX_CACHE = {};
+
+function getBiomeWallTextures(depth) {
+  const customBg = state.equippedBackground
+    ? MILESTONE_REWARDS.find(m => m.id === state.equippedBackground && m.type === 'background')
+    : null;
+  const cacheKey = customBg ? `custom_${customBg.id}` : `tier_${Math.min(10, Math.floor(Math.max(0, depth) / 100))}`;
+  if (WALL_TEX_CACHE[cacheKey]) return WALL_TEX_CACHE[cacheKey];
+
+  const palettes = [
+    { wallL: '#4a3324', wallD: '#332217', vein: '#7d5a44', backL: '#261a14', backD: '#1a110d' },
+    { wallL: '#3d4554', wallD: '#282d38', vein: '#e87d48', backL: '#1f242e', backD: '#141720' },
+    { wallL: '#354a42', wallD: '#202e29', vein: '#29b87a', backL: '#182420', backD: '#0f1714' },
+    { wallL: '#524232', wallD: '#33281e', vein: '#ffd447', backL: '#261e16', backD: '#17120d' },
+    { wallL: '#4a3566', wallD: '#2e2042', vein: '#b56bff', backL: '#241836', backD: '#150d21' },
+    { wallL: '#4d2224', wallD: '#301214', vein: '#ff4766', backL: '#291215', backD: '#1a0a0c' },
+    { wallL: '#2b5446', wallD: '#19332a', vein: '#38d973', backL: '#152922', backD: '#0b1713' },
+    { wallL: '#2b4063', wallD: '#18243b', vein: '#3898ff', backL: '#131d30', backD: '#090f1a' },
+    { wallL: '#345566', wallD: '#1e333d', vein: '#9cf6ff', backL: '#16262e', backD: '#0c161c' },
+    { wallL: '#3b2d69', wallD: '#221940', vein: '#7b61ff', backL: '#1b1433', backD: '#0e0a1c' },
+    { wallL: '#361f47', wallD: '#21122e', vein: '#ff4766', backL: '#1d1029', backD: '#11081a' }
+  ];
+  const tierIdx = Math.min(10, Math.floor(Math.max(0, depth) / 100));
+  const p = customBg ? customBg.palette : palettes[tierIdx];
+
+  const wallTex = bakeBlockTexture(p.wallL, p.wallD, p.vein);
+  const backTex = bakeBlockTexture(p.backL, p.backD, null);
+  const beamTex = bakeSprite([
+    'KKKKKKKKKKKKKKKK',
+    'LLLLLLLLLLLLLLLL',
+    'LWWWWLLLLLLWWWWL',
+    'LLLLLLLLLLLLLLLL',
+    'lKKllLLLLLLllKKl',
+    'lKKllLLLLLLllKKl',
+    'llllllllllllllll',
+    'KKKKKKKKKKKKKKKK',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], {
+    'L': '#7a4e2d',
+    'l': '#4d2f19',
+    'W': '#a67046'
+  });
+
+  WALL_TEX_CACHE[cacheKey] = { wallTex, backTex, beamTex };
+  return WALL_TEX_CACHE[cacheKey];
+}
+
+function renderMenuBackdrop(timeSec) {
+  const menuOverlay = document.getElementById('main-menu-overlay');
+  const bgCanvas = document.getElementById('menuBgCanvas');
+  if (!menuOverlay || !bgCanvas || !menuOverlay.classList.contains('open')) return;
+
+  const w = menuOverlay.clientWidth || window.innerWidth;
+  const h = menuOverlay.clientHeight || window.innerHeight;
+  const scale = 4;
+  const pw = Math.max(80, Math.floor(w / scale));
+  const ph = Math.max(60, Math.floor(h / scale));
+
+  if (bgCanvas.width !== pw || bgCanvas.height !== ph) {
+    bgCanvas.width = pw;
+    bgCanvas.height = ph;
+  }
+
+  const bctx = bgCanvas.getContext('2d');
+  bctx.imageSmoothingEnabled = false;
+
+  const grassLineY = Math.floor(ph * 0.68);
+  const skyGrad = bctx.createLinearGradient(0, 0, 0, grassLineY);
+  skyGrad.addColorStop(0, '#183459');
+  skyGrad.addColorStop(0.65, '#32699e');
+  skyGrad.addColorStop(1, '#68aed9');
+  bctx.fillStyle = skyGrad;
+  bctx.fillRect(0, 0, pw, grassLineY);
+
+  bctx.fillStyle = '#ffd447';
+  bctx.fillRect(pw - Math.floor(pw * 0.16), Math.floor(grassLineY * 0.2), 6, 6);
+
+  const cloudX = ((timeSec * 3) % (pw + 24)) - 12;
+  bctx.fillStyle = '#eaf5ff';
+  bctx.fillRect(Math.floor(cloudX), Math.floor(grassLineY * 0.28), 14, 3);
+  bctx.fillRect(Math.floor(cloudX) + 2, Math.floor(grassLineY * 0.24), 10, 3);
+
+  bctx.fillStyle = '#254266';
+  for (let mx = -16; mx < pw + 24; mx += 28) {
+    const peak = 12 + ((Math.abs(mx) * 7) % 10);
+    for (let s = 0; s < peak; s += 2) {
+      const mw = (peak - s) * 2;
+      bctx.fillRect(mx + 14 - Math.floor(mw / 2), grassLineY - s - 2, mw, 2);
+    }
+  }
+
+  bctx.fillStyle = '#5c3f2e';
+  bctx.fillRect(0, grassLineY, pw, ph - grassLineY);
+  bctx.fillStyle = '#2da857';
+  bctx.fillRect(0, grassLineY, pw, 4);
+  bctx.fillStyle = '#52e884';
+  bctx.fillRect(0, grassLineY, pw, 2);
+
+  const embCanvas = document.getElementById('menuEmblemCanvas');
+  if (embCanvas) {
+    const ectx = embCanvas.getContext('2d');
+    ectx.imageSmoothingEnabled = false;
+    const ew = embCanvas.width;
+    const eh = embCanvas.height;
+
+    ectx.fillStyle = '#1b3d66';
+    ectx.fillRect(0, 0, ew, eh);
+    ectx.fillStyle = '#ffd447';
+    ectx.fillRect(ew - 16, 8, 6, 6);
+
+    const baseY = eh - 10;
+    const cx = Math.floor(ew / 2);
+    for (let row = 0; row < 34; row++) {
+      const span = Math.floor(row * 1.15);
+      ectx.fillStyle = row < 12 ? '#6d7b94' : '#4a5568';
+      ectx.fillRect(cx - span, baseY - 34 + row, span * 2, 1);
+      if (row < 10) {
+        ectx.fillStyle = '#eef6ff';
+        ectx.fillRect(cx - Math.floor(span * 0.55), baseY - 34 + row, Math.max(2, span), 1);
+      }
+    }
+
+    const pulse = Math.sin(timeSec * 5) > 0;
+    ectx.fillStyle = '#09070f';
+    ectx.fillRect(cx - 7, baseY - 15, 14, 10);
+    ectx.fillStyle = pulse ? '#ffae33' : '#ff4766';
+    ectx.fillRect(cx - 5, baseY - 13, 10, 6);
+    ectx.fillStyle = '#fff7e4';
+    ectx.fillRect(cx - 2, baseY - 12, 4, 3);
+
+    ectx.fillStyle = '#2da857';
+    ectx.fillRect(0, baseY, ew, 10);
+    ectx.fillStyle = '#52e884';
+    ectx.fillRect(0, baseY, ew, 2);
+  }
+}
+
+function renderSurfaceAndHeadframe(gridX, surfaceY, gridW, blockSize, timeSec) {
+  if (surfaceY <= 0) return;
+
+  const skyGrad = ctx.createLinearGradient(0, Math.max(0, surfaceY - blockSize * 3.5), 0, surfaceY);
+  skyGrad.addColorStop(0, '#132742');
+  skyGrad.addColorStop(0.55, '#29568a');
+  skyGrad.addColorStop(1, '#5899c9');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, viewW, surfaceY);
+
+  const sunX = Math.floor(gridX + gridW * 0.84);
+  const sunY = Math.floor(surfaceY - blockSize * 1.45);
+  if (sunY > -30) {
+    ctx.fillStyle = 'rgba(255, 232, 130, 0.25)';
+    ctx.fillRect(sunX - 18, sunY - 18, 36, 36);
+    ctx.fillStyle = '#ffd447';
+    ctx.fillRect(sunX - 12, sunY - 12, 24, 24);
+    ctx.fillStyle = '#fff7e4';
+    ctx.fillRect(sunX - 8, sunY - 8, 16, 16);
+  }
+
+  const cloudShift = (timeSec * 8) % (viewW + 120);
+  const clouds = [
+    { x: (cloudShift - 60), y: surfaceY - blockSize * 1.75, w: 48 },
+    { x: ((cloudShift + viewW * 0.48) % (viewW + 120)) - 60, y: surfaceY - blockSize * 1.25, w: 64 }
+  ];
+  ctx.fillStyle = '#e8f4ff';
+  clouds.forEach(cl => {
+    if (cl.y > -20 && cl.y < surfaceY - 12) {
+      const cx = Math.floor(cl.x);
+      const cy = Math.floor(cl.y);
+      ctx.fillRect(cx + 8, cy - 6, cl.w - 16, 6);
+      ctx.fillRect(cx, cy, cl.w, 8);
+    }
+  });
+
+  ctx.fillStyle = '#243c5e';
+  for (let mx = -40; mx < viewW + 60; mx += 70) {
+    const peakH = 26 + ((Math.abs(mx) * 13) % 24);
+    for (let step = 0; step < peakH; step += 4) {
+      const w = (peakH - step) * 2;
+      ctx.fillRect(mx + 35 - w / 2, surfaceY - step - 4, w, 4);
+    }
+  }
+
+  const grassH = Math.max(8, Math.floor(blockSize * 0.18));
+  ctx.fillStyle = '#25964f';
+  ctx.fillRect(0, surfaceY - grassH, gridX, grassH);
+  ctx.fillRect(gridX + gridW, surfaceY - grassH, viewW - (gridX + gridW), grassH);
+  ctx.fillStyle = '#4be37b';
+  ctx.fillRect(0, surfaceY - grassH, gridX, Math.max(3, Math.floor(grassH * 0.4)));
+  ctx.fillRect(gridX + gridW, surfaceY - grassH, viewW - (gridX + gridW), Math.max(3, Math.floor(grassH * 0.4)));
+
+  const frameH = Math.floor(blockSize * 1.35);
+  const frameTop = surfaceY - frameH;
+  const postW = Math.max(8, Math.floor(blockSize * 0.22));
+  const leftPostX = gridX - postW + 2;
+  const rightPostX = gridX + gridW - 2;
+
+  ctx.fillStyle = '#472a16';
+  ctx.fillRect(leftPostX, frameTop, postW, frameH);
+  ctx.fillRect(rightPostX, frameTop, postW, frameH);
+  ctx.fillStyle = '#7d4d2b';
+  ctx.fillRect(leftPostX + 2, frameTop + 2, postW - 4, frameH - 2);
+  ctx.fillRect(rightPostX + 2, frameTop + 2, postW - 4, frameH - 2);
+
+  ctx.fillStyle = '#5c371d';
+  ctx.fillRect(leftPostX - 6, frameTop - 6, gridW + postW * 2 + 12, 10);
+  ctx.fillStyle = '#9c6238';
+  ctx.fillRect(leftPostX - 4, frameTop - 4, gridW + postW * 2 + 8, 4);
+
+  const pulleyX = Math.floor(gridX + gridW / 2);
+  const pulleyY = frameTop + 12;
+  ctx.fillStyle = '#363b47';
+  ctx.fillRect(pulleyX - 8, pulleyY - 8, 16, 16);
+  ctx.fillStyle = '#8b95ab';
+  ctx.fillRect(pulleyX - 5, pulleyY - 5, 10, 10);
+  ctx.fillStyle = '#09070f';
+  ctx.fillRect(pulleyX - 2, pulleyY - 2, 4, 4);
+
+  const signX = Math.max(8, gridX - postW - 34);
+  if (signX > 4) {
+    ctx.fillStyle = '#472a16';
+    ctx.fillRect(signX + 11, surfaceY - 22, 4, 22);
+    ctx.fillStyle = '#8c5832';
+    ctx.fillRect(signX, surfaceY - 24, 26, 13);
+    ctx.strokeStyle = '#09070f';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(signX, surfaceY - 24, 26, 13);
+    ctx.fillStyle = '#fff3d1';
+    ctx.font = '7px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('0m', signX + 13, surfaceY - 14);
+  }
+}
+
+function renderUndergroundEnvironment(gridX, surfaceY, gridW, blockSize, timeSec) {
+  const leftCols = Math.ceil(gridX / blockSize) + 1;
+  const rightCols = Math.ceil((viewW - (gridX + gridW)) / blockSize) + 1;
+
+  const firstVisibleRow = Math.max(0, Math.floor(-surfaceY / blockSize) - 1);
+  const lastVisibleRow = Math.ceil((viewH - surfaceY) / blockSize) + 1;
+
+  for (let worldRow = firstVisibleRow; worldRow <= lastVisibleRow; worldRow++) {
+    const depthMeters = worldRow + 1;
+    const { wallTex, backTex, beamTex } = getBiomeWallTextures(depthMeters);
+    const drawY = Math.round(surfaceY + worldRow * blockSize);
+
+    for (let c = 0; c < COLS; c++) {
+      ctx.drawImage(backTex, gridX + c * blockSize, drawY, blockSize, blockSize);
+    }
+
+    for (let lc = 1; lc <= leftCols; lc++) {
+      ctx.drawImage(wallTex, gridX - lc * blockSize, drawY, blockSize, blockSize);
+    }
+
+    for (let rc = 0; rc < rightCols; rc++) {
+      ctx.drawImage(wallTex, gridX + gridW + rc * blockSize, drawY, blockSize, blockSize);
+    }
+
+    if (worldRow === 0) {
+      const crustH = Math.max(4, Math.floor(blockSize * 0.1));
+      ctx.fillStyle = '#25964f';
+      ctx.fillRect(0, drawY, gridX, crustH);
+      ctx.fillRect(gridX + gridW, drawY, viewW - (gridX + gridW), crustH);
+    }
+
+    if (depthMeters % 4 === 0) {
+      const pillarW = Math.max(8, Math.floor(blockSize * 0.22));
+      ctx.fillStyle = '#3b2312';
+      ctx.fillRect(gridX, drawY, pillarW, blockSize);
+      ctx.fillRect(gridX + gridW - pillarW, drawY, pillarW, blockSize);
+      ctx.fillStyle = '#6e4526';
+      ctx.fillRect(gridX + 2, drawY, Math.max(2, pillarW - 4), blockSize);
+      ctx.fillRect(gridX + gridW - pillarW + 2, drawY, Math.max(2, pillarW - 4), blockSize);
+
+      for (let c = 0; c < COLS; c++) {
+        ctx.drawImage(beamTex, gridX + c * blockSize, drawY, blockSize, blockSize);
+      }
+
+      const lanternX = (depthMeters % 8 === 0) ? (gridX + pillarW + 4) : (gridX + gridW - pillarW - 10);
+      const lanternY = drawY + Math.floor(blockSize * 0.32);
+      const flicker = 0.85 + Math.sin(timeSec * 11 + depthMeters) * 0.15;
+      const lGrad = ctx.createRadialGradient(lanternX + 3, lanternY + 4, 2, lanternX + 3, lanternY + 4, blockSize * 1.15);
+      lGrad.addColorStop(0, `rgba(255, 195, 80, ${0.32 * flicker})`);
+      lGrad.addColorStop(1, 'rgba(255, 140, 30, 0)');
+      ctx.fillStyle = lGrad;
+      ctx.fillRect(lanternX - blockSize, lanternY - blockSize, blockSize * 2, blockSize * 2);
+
+      ctx.fillStyle = '#09070f';
+      ctx.fillRect(lanternX - 1, lanternY - 1, 8, 10);
+      ctx.fillStyle = '#ffaa2b';
+      ctx.fillRect(lanternX, lanternY, 6, 8);
+      ctx.fillStyle = '#fff7e4';
+      ctx.fillRect(lanternX + 2, lanternY + 2, 2, 4);
+    }
+  }
+
+  const shaftTopY = Math.max(0, Math.round(surfaceY));
+  ctx.fillStyle = '#09070f';
+  ctx.fillRect(gridX - 3, shaftTopY, 3, viewH - shaftTopY);
+  ctx.fillRect(gridX + gridW, shaftTopY, 3, viewH - shaftTopY);
+
+  ctx.font = '9px "Press Start 2P", monospace';
+  ctx.textAlign = 'right';
+  for (let worldRow = firstVisibleRow; worldRow <= lastVisibleRow; worldRow++) {
+    const depthMeters = worldRow + 1;
+    if (depthMeters % 5 === 0) {
+      const markerY = Math.round(surfaceY + worldRow * blockSize + blockSize * 0.55);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+      ctx.fillText(`${depthMeters}m`, gridX - 8, markerY + 1);
+      ctx.fillStyle = 'rgba(255, 225, 165, 0.58)';
+      ctx.fillText(`${depthMeters}m`, gridX - 9, markerY);
+    }
+  }
+}
+
+function drawPixelCracks(bx, by, size, dmgRatio) {
+  ctx.fillStyle = '#09070f';
+  const step = Math.max(2, Math.floor(size / 16));
+  ctx.fillRect(bx + step * 7, by + step * 2, step, step * 3);
+  ctx.fillRect(bx + step * 8, by + step * 5, step, step * 2);
+  if (dmgRatio > 0.35) {
+    ctx.fillRect(bx + step * 6, by + step * 7, step * 2, step);
+    ctx.fillRect(bx + step * 5, by + step * 8, step, step * 3);
+    ctx.fillRect(bx + step * 9, by + step * 6, step * 3, step);
+  }
+  if (dmgRatio > 0.68) {
+    ctx.fillRect(bx + step * 3, by + step * 4, step * 3, step);
+    ctx.fillRect(bx + step * 10, by + step * 9, step, step * 4);
+    ctx.fillRect(bx + step * 7, by + step * 11, step * 2, step * 2);
+  }
+}
+
+function renderCrewOnLedge(gridX, ledgeFloorY, gridW, blockSize, timeSec) {
+  const spriteSz = Math.floor(blockSize * 0.68);
+  const ledgeY = ledgeFloorY - spriteSz;
+
+  if (state.crew.lantern > 0) {
+    const bob = Math.round(Math.sin(timeSec * 5) * 2);
+    ctx.drawImage(SPRITE_CREW_LANTERN, gridX + 2, ledgeY + bob, spriteSz, spriteSz);
+  }
+  if (state.crew.cart > 0) {
+    const patrol = (Math.sin(timeSec * 1.4) + 1) * 0.5;
+    const cx = gridX + 12 + patrol * (gridW - spriteSz - 24);
+    ctx.drawImage(SPRITE_CREW_CART, Math.round(cx), ledgeY + 2, spriteSz, spriteSz);
+  }
+  if (state.crew.smith > 0) {
+    const bob = Math.round(Math.cos(timeSec * 6) * 2);
+    ctx.drawImage(SPRITE_CREW_SMITH, gridX + gridW - spriteSz - 2, ledgeY + bob, spriteSz, spriteSz);
+  }
+}
+
+function renderDwarfMiner(cx, cy, blockSize, timeSec) {
+  const dwarfSize = Math.floor(blockSize * 0.92);
+  const isSwinging = state.swingAnim > 0;
+  const bob = isSwinging ? 2 : Math.round(Math.sin(timeSec * 6) * 2);
+
+  const drawX = Math.round(cx - dwarfSize / 2);
+  const drawY = Math.round(cy - dwarfSize / 2 + bob);
+
+  const customSkin = state.equippedSkin
+    ? MILESTONE_REWARDS.find(m => m.id === state.equippedSkin && m.type === 'skin')
+    : null;
+  const bodySprite = customSkin
+    ? (isSwinging ? customSkin.sprites.swing : customSkin.sprites.idle)
+    : (isSwinging ? SPRITE_DWARF_SWING : SPRITE_DWARF_IDLE);
+  ctx.drawImage(bodySprite, drawX, drawY, dwarfSize, dwarfSize);
+
+  const pickSprite = PICKAXE_TIERS[state.pickaxeTier].sprite;
+  const pickSize = Math.floor(dwarfSize * 0.88);
+  ctx.save();
+  ctx.translate(Math.round(cx + dwarfSize * 0.14), Math.round(cy + bob));
+  const angle = isSwinging
+    ? (-0.85 + Math.sin(state.swingAnim * Math.PI) * 1.75)
+    : (-0.45 + Math.sin(timeSec * 6) * 0.08);
+  ctx.rotate(angle);
+  ctx.drawImage(pickSprite, -Math.floor(pickSize * 0.2), -Math.floor(pickSize * 0.85), pickSize, pickSize);
+  ctx.restore();
+}
+
+function renderShaftScrollbar(barX) {
+  const trackTop = 12;
+  const trackH = viewH - 24;
+  if (trackH < 40 || barX + 10 > viewW) return;
+
+  ctx.fillStyle = 'rgba(9, 7, 15, 0.72)';
+  ctx.fillRect(barX, trackTop, 8, trackH);
+  ctx.strokeStyle = '#3c2f63';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX, trackTop, 8, trackH);
+
+  const maxScroll = Math.max(1, state.depth);
+  const effDepth = getEffectiveCameraDepth();
+  const ratio = Math.min(1, Math.max(0, effDepth / maxScroll));
+  const thumbH = Math.max(18, Math.floor(trackH * Math.min(1, VISIBLE_ROWS / (maxScroll + VISIBLE_ROWS))));
+  const thumbY = trackTop + Math.floor(ratio * (trackH - thumbH));
+
+  ctx.fillStyle = state.manualScrollOffset < -0.25 ? '#ffaa2b' : '#4dc9ff';
+  ctx.fillRect(barX + 1, thumbY, 6, thumbH);
+}
+
+function renderGame(timeSec) {
+  ctx.imageSmoothingEnabled = false;
+  const viewBiome = getBiomeInfo(Math.round(getEffectiveCameraDepth()));
+
+  ctx.fillStyle = viewBiome.bgBot;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  const { blockSize, gridX } = layoutMetrics;
+  const gridW = blockSize * COLS;
+  const surfaceY = getSurfaceScreenY();
+
+  ctx.save();
+  if (state.shakeTime > 0) {
+    const sx = Math.round((Math.random() - 0.5) * 2 * state.shakeMag);
+    const sy = Math.round((Math.random() - 0.5) * 2 * state.shakeMag);
+    ctx.translate(sx, sy);
+  }
+
+  renderSurfaceAndHeadframe(gridX, surfaceY, gridW, blockSize, timeSec);
+  renderUndergroundEnvironment(gridX, surfaceY, gridW, blockSize, timeSec);
+
+  const minerPixelX = gridX + state.minerX * blockSize + blockSize / 2;
+  const minerFrontierY = surfaceY + state.depth * blockSize;
+  const minerPixelY = minerFrontierY - blockSize * 0.48;
+
+  const torchRadius = blockSize * (2.6 + state.crew.lantern * 0.25);
+  const grad = ctx.createRadialGradient(minerPixelX, minerPixelY, 8, minerPixelX, minerPixelY, torchRadius);
+  grad.addColorStop(0, 'rgba(255, 185, 75, 0.28)');
+  grad.addColorStop(0.6, 'rgba(255, 130, 40, 0.09)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  renderCrewOnLedge(gridX, minerFrontierY, gridW, blockSize, timeSec);
+
+  const firstVisibleRow = Math.max(0, Math.floor(-surfaceY / blockSize) - 1);
+  const lastVisibleRow = Math.min(state.worldRows.length - 1, Math.ceil((viewH - surfaceY) / blockSize) + 1);
+
+  for (let r = firstVisibleRow; r <= lastVisibleRow; r++) {
+    const row = state.worldRows[r];
+    if (!row) continue;
+    const by = Math.round(surfaceY + r * blockSize);
+
+    for (let c = 0; c < COLS; c++) {
+      const block = row[c];
+      if (!block) continue;
+      const bx = gridX + c * blockSize;
+
+      ctx.drawImage(block.type.tex, bx, by, blockSize, blockSize);
+
+      if (block.flash > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fillRect(bx, by, blockSize, blockSize);
+      }
+
+      const hpRatio = Math.max(0, block.hp / block.maxHp);
+      if (hpRatio < 0.85) {
+        drawPixelCracks(bx, by, blockSize, 1 - hpRatio);
+      }
+
+      if (r === state.depth && c === state.targetCol) {
+        ctx.strokeStyle = '#ffaa2b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx + 1, by + 1, blockSize - 2, blockSize - 2);
+
+        const barW = blockSize - 8;
+        ctx.fillStyle = '#09070f';
+        ctx.fillRect(bx + 4, by + blockSize - 8, barW, 5);
+        ctx.fillStyle = block.type.isBoss ? '#ff4766' : '#38d973';
+        ctx.fillRect(bx + 4, by + blockSize - 8, Math.max(2, Math.floor(barW * hpRatio)), 5);
+      }
+    }
+  }
+
+  renderDwarfMiner(minerPixelX, minerPixelY, blockSize, timeSec);
+
+  for (const p of state.particles) {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+  }
+
+  ctx.textAlign = 'center';
+  for (const ft of state.floatingTexts) {
+    ctx.font = `bold ${ft.size}px "Press Start 2P", monospace`;
+    ctx.fillStyle = '#09070f';
+    ctx.fillText(ft.text, Math.round(ft.x) + 2, Math.round(ft.y) + 2);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+  }
+
+  if (state.depth > 0) {
+    renderShaftScrollbar(gridX + gridW + 6);
+  }
+
+  ctx.restore();
+}
+
+// ----------------------------------------------------------------------------
+// 11. UI SYNCHRONIZATION & UPGRADE CARDS RENDERING
+// ----------------------------------------------------------------------------
+function renderUI() {
+  const activeGoalDepth = Math.min(state.maxDepthGoal, state.milestoneTarget);
+  document.getElementById('hud-depth').textContent = `${state.depth}m / ${state.maxDepthGoal}m`;
+  const biome = getBiomeInfo(state.depth);
+  const biomeEl = document.getElementById('hud-biome');
+  biomeEl.textContent = biome.name;
+  biomeEl.style.borderColor = biome.accent;
+
+  const goalLabelEl = document.getElementById('goal-text');
+  if (goalLabelEl) {
+    goalLabelEl.textContent = state.ngPlus > 0
+      ? `Reach ${activeGoalDepth}m (NG+${state.ngPlus})`
+      : `Reach ${activeGoalDepth}m`;
+  }
+
+  const pct = Math.min(100, Math.max(2, (state.depth / Math.max(1, activeGoalDepth)) * 100));
+  document.getElementById('goal-bar').style.width = `${pct}%`;
+
+  const snapBtn = document.getElementById('btn-snap-miner');
+  if (snapBtn) {
+    snapBtn.style.display = (state.depth > 0 && state.manualScrollOffset < -0.3) ? 'block' : 'none';
+  }
+
+  document.getElementById('hud-gold').textContent = formatNum(state.gold);
+  document.getElementById('hud-pwr').textContent = formatNum(getPickaxePower());
+  document.getElementById('hud-dps').textContent = `${formatNum(getAutoDps())}/s`;
+
+  const bagList = document.getElementById('ore-bag-list');
+  const entries = Object.keys(state.bag).filter(k => state.bag[k] > 0);
+  if (entries.length === 0) {
+    bagList.innerHTML = `<span style="color:#776b94;">Satchel empty...</span>`;
+  } else {
+    bagList.innerHTML = entries.map(k => `
+      <span class="ore-chip">
+        <i class="ore-dot" style="background:${ORES[k].color}"></i>
+        <span>${ORES[k].name}:<b>${state.bag[k]}</b></span>
+      </span>
+    `).join('');
+  }
+
+  const smeltVal = getBagValue();
+  const smeltBtn = document.getElementById('btn-smelt');
+  smeltBtn.textContent = `SMELT +${formatNum(smeltVal)}g`;
+  smeltBtn.disabled = smeltVal <= 0;
+
+  const nextPick = PICKAXE_TIERS[state.pickaxeTier + 1];
+  document.getElementById('badge-pickaxe').style.display = (nextPick && state.gold >= nextPick.cost) ? 'inline-block' : 'none';
+
+  const canAffordCrew = CREW_DEFS.some(c => state.gold >= getCrewCost(c));
+  document.getElementById('badge-crew').style.display = canAffordCrew ? 'inline-block' : 'none';
+
+  const canAffordRelic = RELIC_DEFS.some(r => !state.relics[r.id] && state.gold >= r.cost);
+  document.getElementById('badge-relics').style.display = canAffordRelic ? 'inline-block' : 'none';
+
+  const container = document.getElementById('tab-content');
+  container.innerHTML = '';
+
+  if (state.depth === state.maxDepthGoal && !state.victoryAchieved) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'boss-alert-card';
+    alertDiv.innerHTML = `
+      <div class="pixel-font" style="font-size:10px; color:#ff4766; margin-bottom:4px;">⚠ ${state.maxDepthGoal}m CORE REACHED!</div>
+      <div style="font-size:12px; color:#ffd6de;">Shatter the central Core block to win!</div>
+    `;
+    container.appendChild(alertDiv);
+  }
+
+  if (state.activeTab === 'pickaxe') {
+    renderPickaxeTab(container);
+  } else if (state.activeTab === 'crew') {
+    renderCrewTab(container);
+  } else {
+    renderRelicsTab(container);
+  }
+
+  uiDirty = false;
+}
+
+function attachSpriteToSlot(slotEl, spriteCanvas) {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 16;
+  const cctx = c.getContext('2d');
+  cctx.imageSmoothingEnabled = false;
+  cctx.drawImage(spriteCanvas, 0, 0);
+  slotEl.appendChild(c);
+}
+
+function renderPickaxeTab(container) {
+  const cur = PICKAXE_TIERS[state.pickaxeTier];
+  const next = PICKAXE_TIERS[state.pickaxeTier + 1];
+
+  const curCard = document.createElement('div');
+  curCard.className = 'upgrade-card';
+  curCard.innerHTML = `
+    <div class="sprite-slot" id="slot-cur-pick"></div>
+    <div class="card-info">
+      <div class="card-title">EQUIPPED: ${cur.name} (Tier ${state.pickaxeTier + 1}/10)</div>
+      <div class="card-desc">${cur.desc}</div>
+      <div class="card-stat">Base Power: ${formatNum(cur.power)} | Speed: ${cur.speed.toFixed(2)}x</div>
+    </div>
+  `;
+  container.appendChild(curCard);
+  attachSpriteToSlot(curCard.querySelector('#slot-cur-pick'), cur.sprite);
+
+  if (next) {
+    const canBuy = state.gold >= next.cost;
+    const nextCard = document.createElement('div');
+    nextCard.className = 'upgrade-card highlight-card';
+    nextCard.innerHTML = `
+      <div class="sprite-slot" id="slot-next-pick"></div>
+      <div class="card-info">
+        <div class="card-title">FORGE: ${next.name}</div>
+        <div class="card-desc">${next.desc}</div>
+        <div class="card-stat">Power: ${formatNum(cur.power)} → ${formatNum(next.power)}</div>
+      </div>
+      <div class="card-action">
+        <button id="btn-upgrade-pick" class="pixel-btn pixel-btn-gold" ${canBuy ? '' : 'disabled'}>
+          FORGE<br>${formatNum(next.cost)}g
+        </button>
+      </div>
+    `;
+    container.appendChild(nextCard);
+    attachSpriteToSlot(nextCard.querySelector('#slot-next-pick'), next.sprite);
+
+    nextCard.querySelector('#btn-upgrade-pick').addEventListener('click', () => {
+      if (state.gold >= next.cost) {
+        state.gold -= next.cost;
+        state.pickaxeTier++;
+        sfx.playForgeAnvil();
+        const pos = getBlockScreenCenter(state.targetCol, state.depth);
+        spawnFloatingText(pos.x, pos.y - 36, `FORGED ${next.name.toUpperCase()}!`, '#ffd447', 11);
+        uiDirty = true;
+      }
+    });
+  } else {
+    const maxCard = document.createElement('div');
+    maxCard.className = 'upgrade-card highlight-card';
+    maxCard.innerHTML = `
+      <div class="card-info" style="text-align:center; padding:6px;">
+        <div class="card-title" style="color:#38d973;">★ MAX TIER FORGED: CORE SHATTERER ★</div>
+        <div class="card-desc">Your pickaxe radiates primordial dwarven power!</div>
+      </div>
+    `;
+    container.appendChild(maxCard);
+  }
+}
+
+function renderCrewTab(container) {
+  CREW_DEFS.forEach(def => {
+    const lvl = state.crew[def.id];
+    const cost = getCrewCost(def);
+    const canBuy = state.gold >= cost;
+
+    const card = document.createElement('div');
+    card.className = 'upgrade-card';
+    card.innerHTML = `
+      <div class="sprite-slot" id="slot-crew-${def.id}"></div>
+      <div class="card-info">
+        <div class="card-title">${def.name} <span style="color:#4dc9ff;">Lv.${lvl}</span></div>
+        <div class="card-desc">${def.desc}</div>
+      </div>
+      <div class="card-action">
+        <button class="pixel-btn pixel-btn-emerald" ${canBuy ? '' : 'disabled'}>
+          HIRE<br>${formatNum(cost)}g
+        </button>
+      </div>
+    `;
+    container.appendChild(card);
+    attachSpriteToSlot(card.querySelector(`#slot-crew-${def.id}`), def.sprite);
+
+    card.querySelector('button').addEventListener('click', () => {
+      const currentCost = getCrewCost(def);
+      if (state.gold >= currentCost) {
+        state.gold -= currentCost;
+        state.crew[def.id]++;
+        sfx.playForgeAnvil();
+        uiDirty = true;
+      }
+    });
+  });
+}
+
+function renderRelicsTab(container) {
+  RELIC_DEFS.forEach(def => {
+    const owned = state.relics[def.id];
+    const canBuy = !owned && state.gold >= def.cost;
+
+    const card = document.createElement('div');
+    card.className = `upgrade-card ${owned ? 'highlight-card' : ''}`;
+    card.innerHTML = `
+      <div class="sprite-slot" id="slot-relic-${def.id}"></div>
+      <div class="card-info">
+        <div class="card-title">${def.name}</div>
+        <div class="card-desc">${def.desc}</div>
+      </div>
+      <div class="card-action">
+        ${owned
+          ? `<span class="pixel-font" style="font-size:9px; color:#38d973;">EQUIPPED</span>`
+          : `<button class="pixel-btn pixel-btn-gold" ${canBuy ? '' : 'disabled'}>CRAFT<br>${formatNum(def.cost)}g</button>`
+        }
+      </div>
+    `;
+    container.appendChild(card);
+    attachSpriteToSlot(card.querySelector(`#slot-relic-${def.id}`), def.sprite);
+
+    const btn = card.querySelector('button');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (!state.relics[def.id] && state.gold >= def.cost) {
+          state.gold -= def.cost;
+          state.relics[def.id] = true;
+          state.stats.relicsFound++;
+          sfx.playForgeAnvil();
+          uiDirty = true;
+        }
+      });
+    }
+  });
+}
+
+// ----------------------------------------------------------------------------
+// 12. INPUT HANDLERS (Click/Hold Blocks, Wheel Scroll, Drag Pan, Smelt, Tabs)
+// ----------------------------------------------------------------------------
+function setManualScrollOffset(newOffset) {
+  const minOffset = -state.cameraDepth;
+  state.manualScrollOffset = Math.max(minOffset, Math.min(0, newOffset));
+  if (state.manualScrollOffset > -0.25) {
+    state.manualScrollOffset = 0;
+  }
+  uiDirty = true;
+}
+
+function handlePointerStart(clientX, clientY) {
+  sfx.init();
+  const cell = screenToGridCell(clientX, clientY);
+  const rowObj = (cell.worldRow >= 0 && state.worldRows[cell.worldRow]) ? state.worldRows[cell.worldRow] : null;
+  const clickedBlock = rowObj ? rowObj[cell.col] : null;
+
+  if (clickedBlock) {
+    state.isPointerDown = true;
+    state.pointerCol = cell.col;
+    state.pointerWorldRow = cell.worldRow;
+    state.targetCol = cell.col;
+    if (state.manualScrollOffset !== 0) {
+      state.manualScrollOffset = 0;
+      uiDirty = true;
+    }
+    performManualClickStrike(cell.col, cell.worldRow);
+  } else {
+    state.isPanning = true;
+    state.panStartY = clientY;
+    state.panStartOffset = state.manualScrollOffset;
+  }
+}
+
+function handlePointerMove(clientX, clientY) {
+  if (state.isPanning) {
+    const dy = clientY - state.panStartY;
+    const deltaRows = -dy / layoutMetrics.blockSize;
+    setManualScrollOffset(state.panStartOffset + deltaRows);
+    return;
+  }
+  if (!state.isPointerDown) return;
+  const cell = screenToGridCell(clientX, clientY);
+  state.pointerCol = cell.col;
+  state.pointerWorldRow = cell.worldRow;
+  if (cell.col >= 0) state.targetCol = cell.col;
+}
+
+function handlePointerEnd() {
+  state.isPointerDown = false;
+  state.isPanning = false;
+  state.pointerCol = -1;
+  state.pointerWorldRow = -1;
+}
+
+function performManualClickStrike(col, worldRowIdx) {
+  if (state.clickCooldown > 0) return;
+  state.clickCooldown = 0.085;
+  state.swingAnim = 0.01;
+  const frontierRow = state.worldRows[state.depth];
+  const targetRow = (worldRowIdx === state.depth + 1 && frontierRow && !frontierRow[col])
+    ? state.depth + 1
+    : state.depth;
+  strikeBlock(col, targetRow, true, 1.0);
+  if (state.relics.gauntlet) {
+    strikeBlock(col, targetRow, true, 0.75);
+  }
+}
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const scrollStep = (e.deltaY / layoutMetrics.blockSize) * 0.85;
+  setManualScrollOffset(state.manualScrollOffset + scrollStep);
+}, { passive: false });
+
+document.getElementById('btn-snap-miner').addEventListener('click', () => {
+  state.manualScrollOffset = 0;
+  uiDirty = true;
+});
+
+canvas.addEventListener('mousedown', e => handlePointerStart(e.clientX, e.clientY));
+window.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', handlePointerEnd);
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerStart(t.clientX, t.clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerMove(t.clientX, t.clientY);
+}, { passive: false });
+
+window.addEventListener('touchend', handlePointerEnd);
+
+document.getElementById('btn-smelt').addEventListener('click', () => {
+  const val = getBagValue();
+  if (val <= 0) return;
+  for (const k in state.bag) state.bag[k] = 0;
+  state.gold += val;
+  state.stats.totalGoldEarned += val;
+  sfx.playCoin();
+  const pos = getBlockScreenCenter(state.targetCol, state.depth);
+  spawnFloatingText(pos.x, pos.y - 26, `+${formatNum(val)} GOLD!`, '#ffd447', 11);
+  uiDirty = true;
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.activeTab = btn.dataset.tab;
+    uiDirty = true;
+  });
+});
+
+document.getElementById('btn-close-modal').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.remove('open');
+});
+
+document.getElementById('btn-continue-endless').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.remove('open');
+  state.ngPlus++;
+  state.maxDepthGoal += 1000;
+  state.milestoneTarget = state.depth + MILESTONE_STEP;
+  state.victoryAchieved = false;
+  document.getElementById('prestige-tag').style.display = 'inline-block';
+  document.getElementById('prestige-tag').textContent = `NG+${state.ngPlus}`;
+  document.getElementById('goal-text').textContent = `Reach ${state.milestoneTarget}m (NG+${state.ngPlus})`;
+  uiDirty = true;
+});
+
+// ----------------------------------------------------------------------------
+// 13. MAIN MENU, SAVE / LOAD, COLLECTION, OPTIONS & SUPPORT US
+// ----------------------------------------------------------------------------
+function setMenuStatus(msg) {
+  const el = document.getElementById('menu-status-msg');
+  if (el) el.textContent = msg;
+}
+
+function hasActivePlaythrough() {
+  const hasBagOre = Object.values(state.bag).some(v => v > 0);
+  const hasCrew = Object.values(state.crew).some(v => v > 0);
+  const hasRelic = Object.values(state.relics).some(Boolean);
+  return (
+    state.depth > 0 ||
+    state.gold > 0 ||
+    state.pickaxeTier > 0 ||
+    state.elapsedSec > 0.5 ||
+    state.stats.blocksBroken > 0 ||
+    hasBagOre ||
+    hasCrew ||
+    hasRelic
+  );
+}
+
+function syncResumeButtonVisibility() {
+  const resumeBtn = document.getElementById('btn-menu-resume-game');
+  if (!resumeBtn) return;
+  resumeBtn.style.display = hasActivePlaythrough() ? 'block' : 'none';
+}
+
+function syncSettingsUI() {
+  const pct = Math.round(sfx.volume * 100);
+  const slider = document.getElementById('opt-volume-slider');
+  const label = document.getElementById('opt-volume-label');
+  if (slider) slider.value = pct;
+  if (label) label.textContent = `${pct}%`;
+
+  const topSfxBtn = document.getElementById('btn-mute');
+  if (topSfxBtn) topSfxBtn.textContent = sfx.muted ? 'SFX:OFF' : 'SFX:ON';
+
+  const optSfxBtn = document.getElementById('opt-btn-sfx');
+  if (optSfxBtn) {
+    optSfxBtn.textContent = sfx.muted ? 'SFX:OFF' : 'SFX:ON';
+    optSfxBtn.className = sfx.muted ? 'pixel-btn' : 'pixel-btn pixel-btn-emerald';
+  }
+
+  const dmgBtn = document.getElementById('opt-btn-damage');
+  if (dmgBtn) {
+    dmgBtn.textContent = state.showDamage ? 'DAMAGE:ON' : 'DAMAGE:OFF';
+    dmgBtn.className = state.showDamage ? 'pixel-btn pixel-btn-emerald' : 'pixel-btn';
+  }
+}
+
+function resetNewGame() {
+  state.gold = 0;
+  state.bag = {
+    dirt: 0, stone: 0, quartz: 0, copper: 0, malachite: 0,
+    iron: 0, topaz: 0, gold: 0, amethyst: 0, ruby: 0,
+    emerald: 0, sapphire: 0, diamond: 0, tanzanite: 0, obsidian: 0
+  };
+  state.depth = 0;
+  state.maxDepthGoal = 1000;
+  state.milestoneTarget = MILESTONE_STEP;
+  state.ngPlus = 0;
+  state.pickaxeTier = 0;
+  state.crew = { lantern: 0, cart: 0, bomber: 0, smith: 0 };
+  state.relics = { boots: false, magnet: false, monocle: false, gauntlet: false, charm: false, crown: false };
+  state.unlockedRewards = {};
+  state.equippedSkin = null;
+  state.equippedBackground = null;
+  state.targetCol = 2;
+  state.minerX = 2;
+  state.cameraDepth = 0;
+  state.manualScrollOffset = 0;
+  state.swingTimer = 0;
+  state.swingAnim = 0;
+  state.bombTimer = 4.5;
+  state.particles = [];
+  state.floatingTexts = [];
+  state.victoryAchieved = false;
+  state.stats = { blocksBroken: 0, totalGoldEarned: 0, critsLanded: 0, relicsFound: 0 };
+  state.elapsedSec = 0;
+  state.startTime = performance.now();
+  lastTimerText = '';
+
+  document.getElementById('prestige-tag').style.display = 'none';
+  document.getElementById('goal-text').textContent = 'Reach 100m';
+  initMineGrid();
+  syncResumeButtonVisibility();
+  uiDirty = true;
+}
+
+function exportSaveFile() {
+  const serializedRows = state.worldRows.map(row =>
+    row.map(b => b ? { typeId: b.type.id, hp: b.hp, maxHp: b.maxHp } : null)
+  );
+  const payload = {
+    version: 2,
+    savedAt: new Date().toISOString(),
+    gold: state.gold,
+    bag: { ...state.bag },
+    depth: state.depth,
+    maxDepthGoal: state.maxDepthGoal,
+    milestoneTarget: state.milestoneTarget,
+    ngPlus: state.ngPlus,
+    pickaxeTier: state.pickaxeTier,
+    crew: { ...state.crew },
+    relics: { ...state.relics },
+    unlockedRewards: { ...state.unlockedRewards },
+    equippedSkin: state.equippedSkin,
+    equippedBackground: state.equippedBackground,
+    elapsedSec: state.elapsedSec,
+    victoryAchieved: state.victoryAchieved,
+    stats: { ...state.stats },
+    settings: {
+      muted: sfx.muted,
+      volume: sfx.volume,
+      showDamage: state.showDamage
+    },
+    worldRows: serializedRows
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `deep-in-the-crust-save-${state.depth}m.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  sfx.playCoin();
+}
+
+function loadSaveFromObject(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.worldRows)) {
+    throw new Error('Invalid save file format');
+  }
+  resetNewGame();
+  state.gold = Number(data.gold) || 0;
+  if (data.bag && typeof data.bag === 'object') {
+    for (const k of Object.keys(state.bag)) {
+      state.bag[k] = Math.max(0, Math.floor(Number(data.bag[k]) || 0));
+    }
+  }
+  state.pickaxeTier = Math.max(0, Math.min(PICKAXE_TIERS.length - 1, Math.floor(Number(data.pickaxeTier) || 0)));
+  if (data.crew && typeof data.crew === 'object') {
+    for (const k of Object.keys(state.crew)) {
+      state.crew[k] = Math.max(0, Math.floor(Number(data.crew[k]) || 0));
+    }
+  }
+  if (data.relics && typeof data.relics === 'object') {
+    for (const k of Object.keys(state.relics)) {
+      state.relics[k] = Boolean(data.relics[k]);
+    }
+  }
+  if (data.unlockedRewards && typeof data.unlockedRewards === 'object') {
+    MILESTONE_REWARDS.forEach(m => {
+      if (data.unlockedRewards[m.id]) state.unlockedRewards[m.id] = true;
+    });
+  }
+  if (typeof data.equippedSkin === 'string' && MILESTONE_REWARDS.some(m => m.id === data.equippedSkin && m.type === 'skin')) {
+    state.equippedSkin = data.equippedSkin;
+  }
+  if (typeof data.equippedBackground === 'string' && MILESTONE_REWARDS.some(m => m.id === data.equippedBackground && m.type === 'background')) {
+    state.equippedBackground = data.equippedBackground;
+  }
+  state.ngPlus = Math.max(0, Math.floor(Number(data.ngPlus) || 0));
+  state.maxDepthGoal = Math.max(1000, Math.floor(Number(data.maxDepthGoal) || 1000));
+  state.milestoneTarget = Math.max(
+    100,
+    Math.min(
+      state.maxDepthGoal,
+      Math.floor(Number(data.milestoneTarget) || (Math.floor((Number(data.depth) || 0) / 100) + 1) * 100)
+    )
+  );
+  state.victoryAchieved = Boolean(data.victoryAchieved);
+  if (data.stats && typeof data.stats === 'object') {
+    state.stats.blocksBroken = Math.max(0, Math.floor(Number(data.stats.blocksBroken) || 0));
+    state.stats.totalGoldEarned = Math.max(0, Math.floor(Number(data.stats.totalGoldEarned) || 0));
+    state.stats.critsLanded = Math.max(0, Math.floor(Number(data.stats.critsLanded) || 0));
+    state.stats.relicsFound = Math.max(0, Math.floor(Number(data.stats.relicsFound) || 0));
+  }
+
+  state.worldRows = data.worldRows.map(row => {
+    if (!Array.isArray(row)) return [];
+    return row.map(cell => {
+      if (!cell || !BLOCK_TYPES[cell.typeId]) return null;
+      const bType = BLOCK_TYPES[cell.typeId];
+      const maxHp = Math.max(1, Math.floor(Number(cell.maxHp) || 10));
+      const hp = Math.max(1, Math.min(maxHp, Math.floor(Number(cell.hp) || maxHp)));
+      return { type: bType, hp, maxHp, flash: 0 };
+    });
+  });
+
+  state.depth = Math.max(0, Math.min(state.worldRows.length - 1, Math.floor(Number(data.depth) || 0)));
+  ensureWorldRowsGenerated(state.depth + 20);
+  checkMilestoneProgress();
+  state.cameraDepth = state.depth;
+  state.manualScrollOffset = 0;
+
+  state.elapsedSec = Math.max(0, Number(data.elapsedSec) || 0);
+  state.startTime = performance.now() - state.elapsedSec * 1000;
+  lastTimerText = '';
+
+  if (data.settings && typeof data.settings === 'object') {
+    if (typeof data.settings.volume === 'number') sfx.setVolume(data.settings.volume);
+    if (typeof data.settings.muted === 'boolean') sfx.muted = data.settings.muted;
+    if (typeof data.settings.showDamage === 'boolean') state.showDamage = data.settings.showDamage;
+  }
+
+  if (state.ngPlus > 0) {
+    document.getElementById('prestige-tag').style.display = 'inline-block';
+    document.getElementById('prestige-tag').textContent = `NG+${state.ngPlus}`;
+    document.getElementById('goal-text').textContent = `Reach ${state.milestoneTarget}m (NG+${state.ngPlus})`;
+  }
+  syncResumeButtonVisibility();
+  syncSettingsUI();
+  uiDirty = true;
+}
+
+function renderCollectionModal() {
+  const listEl = document.getElementById('collection-list');
+  const summaryEl = document.getElementById('collection-summary');
+  if (!listEl || !summaryEl) return;
+
+  const unlockedCount = MILESTONE_REWARDS.filter(m => state.unlockedRewards[m.id]).length;
+  summaryEl.textContent = `${unlockedCount} / ${MILESTONE_REWARDS.length} Milestones Unlocked (Every 100m up to 1000m)`;
+
+  listEl.innerHTML = '';
+  MILESTONE_REWARDS.forEach(item => {
+    const isUnlocked = Boolean(state.unlockedRewards[item.id]);
+    const isEquipped = (item.type === 'skin' && state.equippedSkin === item.id) ||
+      (item.type === 'background' && state.equippedBackground === item.id);
+
+    const row = document.createElement('div');
+    row.className = `collection-item ${isUnlocked ? 'unlocked' : ''} ${isEquipped ? 'equipped' : ''}`;
+
+    const badgeText = item.type === 'skin' ? 'MINER SKIN' : 'SHAFT WALL';
+    const statusText = isEquipped
+      ? `<span class="pixel-font" style="font-size:8px; color:#38d973;">EQUIPPED</span>`
+      : (isUnlocked
+          ? `<button class="pixel-btn pixel-btn-gold" style="font-size:8px; padding:6px 8px;">EQUIP</button>`
+          : `<span class="pixel-font" style="font-size:8px; color:#776b94;">${item.depth}m LOCK</span>`);
+
+    row.innerHTML = `
+      <div>
+        <div class="pixel-font" style="font-size:9px; color:${isUnlocked ? '#fff3d1' : '#8d80ab'}; margin-bottom:4px;">
+          [${item.depth}m • ${badgeText}] ${item.name}
+        </div>
+        <div style="font-size:12px; color:#9c8fb8;">${item.desc}</div>
+      </div>
+      <div class="card-action">${statusText}</div>
+    `;
+
+    const equipBtn = row.querySelector('button');
+    if (equipBtn && isUnlocked) {
+      equipBtn.addEventListener('click', () => {
+        if (item.type === 'skin') {
+          state.equippedSkin = item.id;
+        } else {
+          state.equippedBackground = item.id;
+        }
+        sfx.playForgeAnvil();
+        renderCollectionModal();
+        uiDirty = true;
+      });
+    }
+    listEl.appendChild(row);
+  });
+}
+
+document.getElementById('btn-open-menu').addEventListener('click', () => {
+  setMenuStatus('');
+  syncResumeButtonVisibility();
+  document.getElementById('main-menu-overlay').classList.add('open');
+  renderMenuBackdrop(performance.now() / 1000);
+});
+
+document.getElementById('btn-menu-resume-game').addEventListener('click', () => {
+  sfx.init();
+  setMenuStatus('');
+  document.getElementById('main-menu-overlay').classList.remove('open');
+  sfx.playCoin();
+});
+
+document.getElementById('btn-menu-collection').addEventListener('click', () => {
+  sfx.init();
+  renderCollectionModal();
+  document.getElementById('collection-modal').classList.add('open');
+});
+
+document.getElementById('btn-close-collection').addEventListener('click', () => {
+  document.getElementById('collection-modal').classList.remove('open');
+});
+
+document.getElementById('btn-reset-skin').addEventListener('click', () => {
+  state.equippedSkin = null;
+  sfx.playCoin();
+  renderCollectionModal();
+  uiDirty = true;
+});
+
+document.getElementById('btn-reset-bg').addEventListener('click', () => {
+  state.equippedBackground = null;
+  sfx.playCoin();
+  renderCollectionModal();
+  uiDirty = true;
+});
+
+document.getElementById('btn-menu-new-game').addEventListener('click', () => {
+  sfx.init();
+  resetNewGame();
+  setMenuStatus('');
+  document.getElementById('main-menu-overlay').classList.remove('open');
+  sfx.playForgeAnvil();
+});
+
+const fileInputEl = document.getElementById('input-load-save');
+document.getElementById('btn-menu-load-game').addEventListener('click', () => {
+  sfx.init();
+  setMenuStatus('');
+  fileInputEl.value = '';
+  fileInputEl.click();
+});
+
+fileInputEl.addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(String(ev.target.result || ''));
+      loadSaveFromObject(parsed);
+      setMenuStatus('');
+      document.getElementById('main-menu-overlay').classList.remove('open');
+      sfx.playCoin();
+    } catch (err) {
+      setMenuStatus('Could not load save file. Please choose a valid Deep in the Crust JSON save.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('btn-download-save').addEventListener('click', () => {
+  sfx.init();
+  exportSaveFile();
+});
+
+document.getElementById('btn-menu-options').addEventListener('click', () => {
+  sfx.init();
+  syncSettingsUI();
+  document.getElementById('options-modal').classList.add('open');
+});
+
+document.getElementById('btn-close-options').addEventListener('click', () => {
+  document.getElementById('options-modal').classList.remove('open');
+});
+
+document.getElementById('opt-volume-slider').addEventListener('input', e => {
+  const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+  sfx.setVolume(pct / 100);
+  syncSettingsUI();
+});
+
+function handleToggleSfx() {
+  sfx.toggleMute();
+  syncSettingsUI();
+}
+
+document.getElementById('btn-mute').addEventListener('click', handleToggleSfx);
+document.getElementById('opt-btn-sfx').addEventListener('click', handleToggleSfx);
+
+document.getElementById('opt-btn-damage').addEventListener('click', () => {
+  state.showDamage = !state.showDamage;
+  syncSettingsUI();
+});
+
+document.getElementById('btn-menu-support').addEventListener('click', () => {
+  sfx.init();
+  document.getElementById('support-discord-display').textContent = DISCORD_INVITE_URL;
+  document.getElementById('btn-discord-link').setAttribute('href', DISCORD_INVITE_URL);
+  document.getElementById('support-modal').classList.add('open');
+});
+
+document.getElementById('btn-close-support').addEventListener('click', () => {
+  document.getElementById('support-modal').classList.remove('open');
+});
+
+// ----------------------------------------------------------------------------
+// 14. MAIN 60FPS GAME LOOP
+// ----------------------------------------------------------------------------
+let lastFrameTime = performance.now();
+let lastTimerText = '';
+
+function update(dt, now) {
+  const menuOpen = document.getElementById('main-menu-overlay').classList.contains('open');
+  if (menuOpen) {
+    state.startTime = now - state.elapsedSec * 1000;
+    return;
+  }
+
+  state.elapsedSec = (now - state.startTime) / 1000;
+  const mins = Math.floor(state.elapsedSec / 60);
+  const secs = Math.floor(state.elapsedSec % 60);
+  const timerStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  if (timerStr !== lastTimerText) {
+    lastTimerText = timerStr;
+    document.getElementById('run-timer').textContent = timerStr;
+  }
+
+  if (state.hitStop > 0) {
+    state.hitStop -= dt;
+    return;
+  }
+  if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+  if (state.clickCooldown > 0) state.clickCooldown = Math.max(0, state.clickCooldown - dt);
+
+  state.targetCol = selectBestTargetCol();
+  state.minerX += (state.targetCol - state.minerX) * Math.min(1, dt * 16);
+
+  state.cameraDepth += (state.depth - state.cameraDepth) * Math.min(1, dt * 11);
+  if (Math.abs(state.depth - state.cameraDepth) < 0.002) {
+    state.cameraDepth = state.depth;
+  }
+
+  if (state.isPointerDown && state.pointerCol >= 0 && state.clickCooldown <= 0) {
+    performManualClickStrike(state.pointerCol, state.pointerWorldRow);
+  }
+
+  const swingInterval = 1 / getSwingSpeed();
+  state.swingTimer += dt;
+  if (state.swingTimer >= swingInterval) {
+    state.swingTimer %= swingInterval;
+    state.swingAnim = 0.01;
+    strikeBlock(state.targetCol, state.depth, false, 1.0);
+    if (state.relics.gauntlet) {
+      strikeBlock(state.targetCol, state.depth, false, 0.75);
+    }
+  }
+
+  if (state.swingAnim > 0) {
+    state.swingAnim += dt * 5.5;
+    if (state.swingAnim >= 1) state.swingAnim = 0;
+  }
+
+  if (state.crew.bomber > 0) {
+    state.bombTimer -= dt;
+    if (state.bombTimer <= 0) {
+      const crownFactor = state.relics.crown ? 0.75 : 1.0;
+      state.bombTimer = Math.max(1.8, (4.5 - state.crew.bomber * 0.15) * crownFactor);
+      triggerDynamiteBlast();
+    }
+  }
+
+  const effCam = getEffectiveCameraDepth();
+  const firstVis = Math.max(0, Math.floor(effCam) - 2);
+  const lastVis = Math.min(state.worldRows.length - 1, Math.ceil(effCam) + VISIBLE_ROWS + 2);
+  for (let r = firstVis; r <= lastVis; r++) {
+    const row = state.worldRows[r];
+    if (!row) continue;
+    for (let c = 0; c < COLS; c++) {
+      if (row[c] && row[c].flash > 0) {
+        row[c].flash = Math.max(0, row[c].flash - dt);
+      }
+    }
+  }
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 340 * dt;
+    p.life -= dt;
+    if (p.life <= 0) state.particles.splice(i, 1);
+  }
+
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = state.floatingTexts[i];
+    ft.y += ft.vy * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+  }
+
+  if (uiDirty) {
+    renderUI();
+  }
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  update(dt, now);
+  renderMenuBackdrop(now / 1000);
+  renderGame(now / 1000);
+
+  requestAnimationFrame(gameLoop);
+}
+
+// ----------------------------------------------------------------------------
+// 15. INITIALIZATION
+// ----------------------------------------------------------------------------
+window.onload = function () {
+  const coinCanvas = document.getElementById('icon-coin');
+  const coinCtx = coinCanvas.getContext('2d');
+  coinCtx.imageSmoothingEnabled = false;
+  coinCtx.drawImage(SPRITE_COIN, 0, 0);
+
+  document.getElementById('support-discord-display').textContent = DISCORD_INVITE_URL;
+  document.getElementById('btn-discord-link').setAttribute('href', DISCORD_INVITE_URL);
+
+  syncSettingsUI();
+  syncResumeButtonVisibility();
+  initMineGrid();
+  resizeCanvas();
+  renderUI();
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
